@@ -12,6 +12,11 @@ $config = (new Configuration())
     ->addPathToScan(__DIR__ . '/src', isDev: false)
     ->addPathToScan(__DIR__ . '/tests', isDev: true)
     ->ignoreErrorsOnPackages(['yiisoft/yii-debug'], [ErrorType::DEV_DEPENDENCY_IN_PROD])
+    ->ignoreErrorsOnExtensionAndPaths(
+        'ext-pdo',
+        [__DIR__ . '/src/Driver/Pdo', __DIR__ . '/src/Exception/ConvertException.php'],
+        [ErrorType::DEV_DEPENDENCY_IN_PROD],
+    )
     // Virtual packages that are not directly used in the code.
     ->ignoreErrorsOnPackages(
         ['yiisoft/db-implementation'],

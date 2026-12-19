@@ -34,7 +34,7 @@ Optional packages that provide additional functionality:
 ## Requirements
 
 - PHP 8.1 - 8.5.
-- `pdo` PHP extension.
+- The `pdo` PHP extension is required only for PDO-based drivers, including all official Yii DB drivers.
 
 ## Installation
 

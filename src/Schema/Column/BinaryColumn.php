@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Yiisoft\Db\Schema\Column;
 
 use BackedEnum;
-use PDO;
 use Stringable;
 use Yiisoft\Db\Expression\Value\Param;
 use Yiisoft\Db\Constant\ColumnType;
+use Yiisoft\Db\Constant\DataType;
 use Yiisoft\Db\Expression\ExpressionInterface;
 use Yiisoft\Db\Constant\GettypeResult;
 use Yiisoft\Db\Schema\Data\StringableStream;
@@ -27,18 +27,18 @@ class BinaryColumn extends AbstractColumn
     public function dbTypecast(mixed $value): mixed
     {
         return match (gettype($value)) {
-            GettypeResult::STRING => new Param($value, PDO::PARAM_LOB),
+            GettypeResult::STRING => new Param($value, DataType::LOB),
             GettypeResult::RESOURCE => $value,
             GettypeResult::NULL => null,
             GettypeResult::INTEGER => (string) $value,
             GettypeResult::DOUBLE => (string) $value,
             GettypeResult::BOOLEAN => $value ? '1' : '0',
             GettypeResult::OBJECT => match (true) {
-                $value instanceof StringableStream => new Param($value->getValue(), PDO::PARAM_LOB),
+                $value instanceof StringableStream => new Param($value->getValue(), DataType::LOB),
                 $value instanceof ExpressionInterface => $value,
-                $value instanceof Stringable => new Param((string) $value, PDO::PARAM_LOB),
-                $value instanceof BackedEnum => new Param((string) $value->value, PDO::PARAM_LOB),
-                $value instanceof UnitEnum => new Param($value->name, PDO::PARAM_LOB),
+                $value instanceof Stringable => new Param((string) $value, DataType::LOB),
+                $value instanceof BackedEnum => new Param((string) $value->value, DataType::LOB),
+                $value instanceof UnitEnum => new Param($value->name, DataType::LOB),
                 default => $this->throwWrongTypeException($value::class),
             },
             default => $this->throwWrongTypeException(gettype($value)),
