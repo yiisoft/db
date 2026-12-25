@@ -290,9 +290,8 @@ abstract class AbstractPdoCommand extends AbstractCommand implements PdoCommandI
 
         $queryContext = new CommandContext(__METHOD__, $logCategory, $this->getSql(), $this->getParams());
 
-        /** @var string|null $rawSql */ // @phpstan-ignore varTag.nativeType
         $this->profiler?->begin($rawSql ??= $this->getRawSql(), $queryContext);
-        /** @var string $rawSql */
+
         try {
             $result = parent::queryInternal($queryMode);
         } catch (Throwable $e) {
