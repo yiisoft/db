@@ -125,7 +125,7 @@ abstract class AbstractDQLQueryBuilder implements DQLQueryBuilderInterface
         $query = $query->prepare($this->queryBuilder);
         $params = empty($params) ? $query->getParams() : array_merge($params, $query->getParams());
         $clauses = [
-            $this->buildSelect($query->getSelect(), $params, $query->getDistinct(), $query->getSelectOption()), // @phpstan-ignore argument.type
+            $this->buildSelect($query->getSelect(), $params, $query->getDistinct(), $query->getSelectOption()),
             $this->buildFrom($query->getFrom(), $params),
             $this->buildJoin($query->getJoins(), $params),
             $this->buildWhere($query->getWhere(), $params),

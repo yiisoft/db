@@ -208,7 +208,7 @@ interface QueryInterface extends ExpressionInterface, QueryPartsInterface, Query
     public function getOrderBy(): array;
 
     /**
-     * @return mixed[] The "params" value.
+     * @return ParamsType The "params" value.
      */
     public function getParams(): array;
 
