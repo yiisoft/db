@@ -68,8 +68,8 @@ vendor/bin/roave-infection-static-analysis-plugin \
 --only-covered" ## Run mutation tests using Infection.
 infection: run
 
-psalm: CMD="vendor/bin/psalm --no-cache" ## Run static analysis using Psalm.
-psalm: run
+phpstan: CMD="vendor/bin/phpstan" ## Run static analysis using PHPStan.
+phpstan: run
 
 rector: CMD="vendor/bin/rector" ## Check code style using Rector.
 rector: run

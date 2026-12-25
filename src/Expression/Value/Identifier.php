@@ -45,19 +45,16 @@ use function is_string;
 final class Identifier implements ExpressionInterface
 {
     /**
-     * @var string[] The identifier parts, for example, schema, table and column names.
-     * @psalm-var non-empty-list<string>
+     * @var non-empty-list<string> The identifier parts, for example, schema, table and column names.
      */
     public readonly array $parts;
 
     /**
-     * @param string|string[] $name The identifier. It can be:
+     * @param string|list<string> $name The identifier. It can be:
      * - a string, which is split into parts by dots, for example, `schema.table.column`, `table.column` or `column`;
      * - an array of parts, which are used as is, for example, `['table', 'column.with.dots']`.
      *
      * Empty name parts are allowed, since some DBMS (for example, SQLite) support empty identifiers.
-     *
-     * @psalm-param string|list<string> $name
      *
      * @throws InvalidArgumentException If an empty array is passed.
      */

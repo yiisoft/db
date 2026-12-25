@@ -19,7 +19,7 @@ use function trim;
 /**
  * Parses column definition string. For example, `string(255)` or `int unsigned`.
  *
- * @psalm-type ExtraInfo = array{
+ * @phpstan-type ExtraInfo = array{
  *     check?: string,
  *     collation?: string,
  *     comment?: string,
@@ -37,9 +37,7 @@ class ColumnDefinitionParser
      *
      * @param string $definition The column definition string. For example, `string(255)` or `int unsigned`.
      *
-     * @return array The column information.
-     *
-     * @psalm-return array{
+     * @return array{
      *     check?: string,
      *     collation?: string,
      *     comment?: string,
@@ -53,12 +51,12 @@ class ColumnDefinitionParser
      *     unique?: bool,
      *     unsigned?: bool,
      *     values?: list<string>,
-     * }
+     * } The column information.
      */
     public function parse(string $definition): array
     {
         preg_match("/^(\w*)(?:\(((?:'[^']*'|[^)])+)\))?(\[[\d\[\]]*\])?\s*/", $definition, $matches);
-
+        /** @var non-empty-list{0: string, 1: string, 2?: string, 3?: non-falsy-string} $matches */
         $type = strtolower($matches[1]);
         $info = ['type' => $type];
 
@@ -71,17 +69,17 @@ class ColumnDefinitionParser
         }
 
         if (isset($matches[3])) {
-            /** @psalm-var positive-int */
             $info['dimension'] = substr_count($matches[3], '[');
         }
 
         $extra = substr($definition, strlen($matches[0]));
 
+        /** @var array{check?: string, collation?: string, comment?: string, defaultValueRaw?: string|null, dimension?: positive-int, extra?: string, notNull?: bool, scale?: int, size?: int, type: lowercase-string, unique?: bool, unsigned?: bool, values?: list<string>} $info */
         return $info + $this->extraInfo($extra);
     }
 
     /**
-     * @psalm-return array{values: list<string>}
+     * @return array{values: list<string>}
      */
     protected function enumInfo(string $values): array
     {
@@ -96,7 +94,7 @@ class ColumnDefinitionParser
     }
 
     /**
-     * @psalm-return ExtraInfo
+     * @return ExtraInfo
      */
     protected function extraInfo(string $extra): array
     {
@@ -116,7 +114,7 @@ class ColumnDefinitionParser
         $extra = $this->parseBoolValue($extra, '/\s*\bUNIQUE\b/i', 'unique', $info);
         $extra = $this->parseBoolValue($extra, '/\s*\bNOT\s+NULL\b/i', 'notNull', $info);
 
-        /** @psalm-var ExtraInfo $info */
+        /** @var ExtraInfo $info */
         if (isset($info['defaultValueRaw']) && strcasecmp($info['defaultValueRaw'], 'NULL') === 0) {
             $info['defaultValueRaw'] = null;
         }
@@ -129,7 +127,7 @@ class ColumnDefinitionParser
             }
         }
 
-        /** @psalm-var ExtraInfo $info */
+        /** @var ExtraInfo $info */
         if (!empty($info['comment'])) {
             $info['comment'] = str_replace("''", "'", $info['comment']);
         }
@@ -146,7 +144,10 @@ class ColumnDefinitionParser
     }
 
     /**
-     * @psalm-param non-empty-string $pattern
+     * @param string $extra
+     * @param non-empty-string $pattern
+     * @param string $name
+     * @param mixed[] $info
      */
     protected function parseStringValue(string $extra, string $pattern, string $name, array &$info): string
     {
@@ -159,7 +160,10 @@ class ColumnDefinitionParser
     }
 
     /**
-     * @psalm-param non-empty-string $pattern
+     * @param string $extra
+     * @param non-empty-string $pattern
+     * @param string $name
+     * @param mixed[] $info
      */
     protected function parseBoolValue(string $extra, string $pattern, string $name, array &$info): string
     {
@@ -167,8 +171,7 @@ class ColumnDefinitionParser
             return '';
         }
 
-        /** @psalm-suppress PossiblyNullArgument */
-        $extra = trim(preg_replace($pattern, '', $extra, 1, $count));
+        $extra = trim(preg_replace($pattern, '', $extra, 1, $count)); // @phpstan-ignore argument.type
 
         if ($count > 0) {
             $info[$name] = true;
@@ -178,7 +181,7 @@ class ColumnDefinitionParser
     }
 
     /**
-     * @psalm-return array{size: int, scale?: int}
+     * @return array{size: int, scale?: int}
      */
     protected function sizeInfo(string $size): array
     {

@@ -66,6 +66,9 @@ class NotBuilder implements ExpressionBuilderInterface
         return $sql === '' ? '' : "NOT ($sql)";
     }
 
+    /**
+     * @return mixed[]|ExpressionInterface|string|null
+     */
     protected function createNegatedCondition(ConditionInterface $condition): array|string|ExpressionInterface|null
     {
         return match ($condition::class) {

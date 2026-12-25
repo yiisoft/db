@@ -27,25 +27,23 @@ use Yiisoft\Db\QueryBuilder\QueryBuilderInterface;
  *
  * Sorting is supported via {@see orderBy()} and items can be limited to match some conditions using {@see where()}.
  *
- * @psalm-type IndexBy = Closure(array|object):int|string
- * @psalm-type ResultCallback = Closure(non-empty-array<array<string,mixed>>):non-empty-array<array<string,mixed>|object>
- * @psalm-type ResultCallbackOne = Closure(array<string,mixed>):(array<string,mixed>|object)
- * @psalm-type JoinTable = array<ExpressionInterface|string>|ExpressionInterface|string
- * @psalm-type Join = list{string, JoinTable, array|ExpressionInterface|string}
- * @psalm-type From = array<string|ExpressionInterface>
- * @psalm-type RawFrom = array<string|ExpressionInterface>|ExpressionInterface|string
- * @psalm-import-type ParamsType from ConnectionInterface
- * @psalm-import-type SelectValue from QueryPartsInterface
+ * @phpstan-type IndexBy = Closure(mixed[]|object):int|string
+ * @phpstan-type ResultCallback = Closure(non-empty-array<mixed[]>):non-empty-array<mixed[]|object>
+ * @phpstan-type ResultCallbackOne = Closure(mixed[]):(mixed[]|object)
+ * @phpstan-type JoinTable = array<ExpressionInterface|string>|ExpressionInterface|string
+ * @phpstan-type Join = list{string, JoinTable, mixed[]|ExpressionInterface|string}
+ * @phpstan-type From = array<string|ExpressionInterface>
+ * @phpstan-type RawFrom = array<string|ExpressionInterface>|ExpressionInterface|string
+ * @phpstan-import-type ParamsType from ConnectionInterface
+ * @phpstan-import-type SelectValue from QueryPartsInterface
  */
 interface QueryInterface extends ExpressionInterface, QueryPartsInterface, QueryFunctionsInterface
 {
     /**
      * Adds more parameters to bind to the query.
      *
-     * @param array $params The list of query parameter values indexed by parameter placeholders.
+     * @param ParamsType $params The list of query parameter values indexed by parameter placeholders.
      * For example, `[':name' => 'Dan', ':age' => 31]`.
-     *
-     * @psalm-param ParamsType $params
      *
      * @see params()
      */
@@ -58,7 +56,7 @@ interface QueryInterface extends ExpressionInterface, QueryPartsInterface, Query
      * @throws InvalidConfigException
      * @throws Throwable
      *
-     * @return array[]|object[] All rows of the query result. Each array element is an `array` or `object` representing
+     * @return mixed[][]|object[] All rows of the query result. Each array element is an `array` or `object` representing
      * a row of data. Empty array if the query results in nothing.
      */
     public function all(): array;
@@ -96,7 +94,7 @@ interface QueryInterface extends ExpressionInterface, QueryPartsInterface, Query
      * @throws NotSupportedException
      * @throws Throwable
      *
-     * @return array The first column of the query result. It returns an empty array if the query results in nothing.
+     * @return mixed[] The first column of the query result. It returns an empty array if the query results in nothing.
      */
     public function column(): array;
 
@@ -156,37 +154,32 @@ interface QueryInterface extends ExpressionInterface, QueryPartsInterface, Query
     public function getDistinct(): bool;
 
     /**
-     * @return string[] The "for" values.
-     *
-     * @psalm-return list<string>
+     * @return list<string> The "for" values.
      */
     public function getFor(): array;
 
     /**
-     * @return array The "from" value.
-     * @psalm-return From
+     * @return From The "from" value.
      */
     public function getFrom(): array;
 
     /**
-     * @return array The "group by" value.
+     * @return mixed[] The "group by" value.
      */
     public function getGroupBy(): array;
 
     /**
-     * @return array|ExpressionInterface|string|null The "having" value.
+     * @return mixed[]|ExpressionInterface|string|null The "having" value.
      */
     public function getHaving(): string|array|ExpressionInterface|null;
 
     /**
-     * @return Closure|string|null The "index by" value.
-     *
-     * @psalm-return IndexBy|null
+     * @return IndexBy|null The "index by" value.
      */
     public function getIndexBy(): Closure|string|null;
 
     /**
-     * @return array The "join" value.
+     * @return list<Join> The "join" value.
      *
      * The format is:
      *
@@ -196,8 +189,6 @@ interface QueryInterface extends ExpressionInterface, QueryPartsInterface, Query
      *     ['LEFT JOIN', 'table3', 'table1.id = table3.id'],
      * ]
      * ```
-     *
-     * @psalm-return list<Join>
      */
     public function getJoins(): array;
 
@@ -212,12 +203,12 @@ interface QueryInterface extends ExpressionInterface, QueryPartsInterface, Query
     public function getOffset(): ExpressionInterface|int|null;
 
     /**
-     * @return array The "order by" value.
+     * @return mixed[] The "order by" value.
      */
     public function getOrderBy(): array;
 
     /**
-     * @return array The "params" value.
+     * @return mixed[] The "params" value.
      */
     public function getParams(): array;
 
@@ -225,13 +216,12 @@ interface QueryInterface extends ExpressionInterface, QueryPartsInterface, Query
      * Returns the callback to be called on all rows of the query result.
      * `null` will be returned if the callback is not set.
      *
-     * @psalm-return ResultCallback|null
+     * @return ResultCallback|null
      */
     public function getResultCallback(): ?Closure;
 
     /**
-     * @return array The "select" value.
-     * @psalm-return SelectValue
+     * @return SelectValue The "select" value.
      */
     public function getSelect(): array;
 
@@ -247,13 +237,12 @@ interface QueryInterface extends ExpressionInterface, QueryPartsInterface, Query
      *
      * @throws InvalidArgumentException
      *
-     * @return array The table names indexed by aliases.
-     * @psalm-return array<string, ExpressionInterface|string>
+     * @return array<string, ExpressionInterface|string> The table names indexed by aliases.
      */
     public function getTablesUsedInFrom(): array;
 
     /**
-     * @return array The "union" values.
+     * @return mixed[] The "union" values.
      *
      * The format is:
      *
@@ -264,7 +253,7 @@ interface QueryInterface extends ExpressionInterface, QueryPartsInterface, Query
     public function getUnions(): array;
 
     /**
-     * @return array|ExpressionInterface|string|null The "where" value.
+     * @return mixed[]|ExpressionInterface|string|null The "where" value.
      */
     public function getWhere(): array|string|ExpressionInterface|null;
 
@@ -280,7 +269,7 @@ interface QueryInterface extends ExpressionInterface, QueryPartsInterface, Query
      * @throws InvalidConfigException
      * @throws Throwable
      *
-     * @return array|object|null The first row as an `array` or as an `object` of the query result. `null` if the query
+     * @return mixed[]|object|null The first row as an `array` or as an `object` of the query result. `null` if the query
      * results in nothing.
      */
     public function one(): array|object|null;
@@ -288,10 +277,8 @@ interface QueryInterface extends ExpressionInterface, QueryPartsInterface, Query
     /**
      * Sets the parameters to bind to the query.
      *
-     * @param array $params List of query parameter values indexed by parameter placeholders.
+     * @param ParamsType $params List of query parameter values indexed by parameter placeholders.
      * For example, `[':name' => 'Dan', ':age' => 31]`.
-     *
-     * @psalm-param ParamsType $params
      *
      * @see addParams()
      */
@@ -324,7 +311,7 @@ interface QueryInterface extends ExpressionInterface, QueryPartsInterface, Query
      *     ->all();
      * ```
      *
-     * @psalm-param ResultCallback|null $resultCallback
+     * @param ResultCallback|null $resultCallback
      */
     public function resultCallback(?Closure $resultCallback): static;
 

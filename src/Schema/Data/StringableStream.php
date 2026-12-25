@@ -64,7 +64,6 @@ final class StringableStream implements Stringable
     public function __toString(): string
     {
         /**
-         * @psalm-suppress PossiblyFalsePropertyAssignmentValue, PossiblyInvalidArgument
          * @var string
          */
         return match (gettype($this->value)) {

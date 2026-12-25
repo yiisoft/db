@@ -19,16 +19,14 @@ abstract class AbstractStructuredColumn extends AbstractColumn
     protected const DEFAULT_TYPE = ColumnType::STRUCTURED;
 
     /**
-     * @var ColumnInterface[] Columns metadata of the structured type.
-     * @psalm-var array<string, ColumnInterface>
+     * @var array<string, ColumnInterface> Columns metadata of the structured type.
      */
     protected array $columns = [];
 
     /**
      * Set columns of the structured type.
      *
-     * @param ColumnInterface[] $columns The metadata of the structured type columns.
-     * @psalm-param array<string, ColumnInterface> $columns
+     * @param array<string, ColumnInterface> $columns The metadata of the structured type columns.
      */
     public function columns(array $columns): static
     {
@@ -39,9 +37,7 @@ abstract class AbstractStructuredColumn extends AbstractColumn
     /**
      * Get the metadata of the structured type columns.
      *
-     * @return ColumnInterface[]
-     * @psalm-return array<string, ColumnInterface>
-     * @psalm-mutation-free
+     * @return array<string, ColumnInterface>
      */
     public function getColumns(): array
     {
@@ -49,7 +45,7 @@ abstract class AbstractStructuredColumn extends AbstractColumn
     }
 
     /**
-     * @param array|object|string|null $value
+     * @param mixed[]|object|string|null $value
      */
     public function dbTypecast(mixed $value): ?ExpressionInterface
     {

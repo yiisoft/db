@@ -51,7 +51,6 @@ class StringColumn extends AbstractColumn implements CollatableColumnInterface
         };
     }
 
-    /** @psalm-mutation-free */
     public function getCollation(): ?string
     {
         return $this->collation;

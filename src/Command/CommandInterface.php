@@ -30,9 +30,9 @@ use Yiisoft\Db\Schema\Column\ColumnInterface;
  *
  * A command instance is usually created by calling {@see ConnectionInterface::createCommand}.
  *
- * @psalm-import-type ParamsType from ConnectionInterface
- * @psalm-import-type RawFrom from QueryInterface
- * @psalm-import-type BatchValues from DMLQueryBuilderInterface
+ * @phpstan-import-type ParamsType from ConnectionInterface
+ * @phpstan-import-type RawFrom from QueryInterface
+ * @phpstan-import-type BatchValues from DMLQueryBuilderInterface
  */
 interface CommandInterface
 {
@@ -107,21 +107,16 @@ interface CommandInterface
      *
      * @param string $table The name of the table to add foreign key constraint to.
      * @param string $name The name of the foreign key constraint.
-     * @param array|string $columns The name of the column to add foreign key constraint to. If there are
+     * @param array<ExpressionInterface|string>|string $columns The name of the column to add foreign key constraint to. If there are
      * many columns, separate them with commas.
      * @param string $referenceTable The name of the table that the foreign key references to.
-     * @param array|string $referenceColumns The name of the column that the foreign key references to. If there are
+     * @param array<ExpressionInterface|string>|string $referenceColumns The name of the column that the foreign key references to. If there are
      * many columns, separate them with commas.
-     * @param string|null $delete The `ON DELETE` option. See {@see ReferentialAction} class for possible values.
-     * @param string|null $update The `ON UPDATE` option. See {@see ReferentialAction} class for possible values.
+     * @param ReferentialAction::*|null $delete The `ON DELETE` option. See {@see ReferentialAction} class for possible values.
+     * @param ReferentialAction::*|null $update The `ON UPDATE` option. See {@see ReferentialAction} class for possible values.
      *
      * @throws Exception
      * @throws InvalidArgumentException
-     *
-     * @psalm-param array<ExpressionInterface|string>|string $columns
-     * @psalm-param array<ExpressionInterface|string>|string $referenceColumns
-     * @psalm-param ReferentialAction::*|null $delete
-     * @psalm-param ReferentialAction::*|null $update
      */
     public function addForeignKey(
         string $table,
@@ -196,13 +191,11 @@ interface CommandInterface
      * Also note that the created command isn't executed until {@see execute()} is called.
      *
      * @param string $table The name of the table to insert new rows into.
-     * @param iterable $rows The rows to be batch inserted into the table.
+     * @param BatchValues $rows The rows to be batch inserted into the table.
      * @param string[] $columns The column names.
      *
      * @throws Exception
      * @throws InvalidArgumentException
-     *
-     * @psalm-param BatchValues $rows
      *
      * Note: The method will quote the `table` and `column` parameters before using them in the generated SQL.
      */
@@ -215,12 +208,10 @@ interface CommandInterface
      * a parameter name of the form `:name`. For a prepared statement using question mark placeholders, this will be the
      * 1-indexed position of the parameter.
      * @param mixed $value The PHP variable to bind to the SQL statement parameter (passed by reference).
-     * @param int|null $dataType The {@see DataType SQL data type} of the parameter. If `null`, the type is determined
+     * @param DataType::*|null $dataType The {@see DataType SQL data type} of the parameter. If `null`, the type is determined
      * by the PHP type of the value.
      * @param int|null $length The length of the data type.
      * @param mixed|null $driverOptions The driver-specific options.
-     *
-     * @psalm-param DataType::*|null $dataType
      *
      * @throws Exception
      */
@@ -251,10 +242,8 @@ interface CommandInterface
      * parameter name of the form `:name`. For a prepared statement using question mark placeholders, this will be the
      * 1-indexed position of the parameter.
      * @param mixed $value The value to bind to the parameter.
-     * @param int|null $dataType The {@see DataType SQL data type} of the parameter. If null, the type is determined
+     * @param DataType::*|null $dataType The {@see DataType SQL data type} of the parameter. If null, the type is determined
      * by the PHP type of the value.
-     *
-     * @psalm-param DataType::*|null $dataType
      */
     public function bindValue(int|string $name, mixed $value, ?int $dataType = null): static;
 
@@ -265,7 +254,7 @@ interface CommandInterface
      *
      * Note that the SQL data type of each value is determined by its PHP type.
      *
-     * @param array|Param[] $values The values to bind. This must be given in terms of an associative
+     * @param mixed[]|Param[] $values The values to bind. This must be given in terms of an associative
      * array with array keys being the parameter names, and an array values the corresponding parameter values,
      * for example, `[':name' => 'John Doe', ':age' => 25]`.
      * By default, the SQL data type of each value is determined by its PHP type.
@@ -299,17 +288,14 @@ interface CommandInterface
      *
      * @param string $table The name of the table to create the index for.
      * @param string $name The name of the index.
-     * @param array|string $columns The column(s) to include in the index. If there are many columns,
+     * @param array<ExpressionInterface|string>|string $columns The column(s) to include in the index. If there are many columns,
      * separate them with commas.
-     * @param string|null $indexType The type of the index supported by DBMS {@see IndexType} - for example: `UNIQUE`,
+     * @param IndexType::*|null $indexType The type of the index supported by DBMS {@see IndexType} - for example: `UNIQUE`,
      * `FULLTEXT`, `SPATIAL`, `BITMAP` or null as default.
      * @param string|null $indexMethod The index organization method (with `USING`, not all DBMS).
      *
      * @throws Exception
      * @throws InvalidArgumentException
-     *
-     * @psalm-param array<ExpressionInterface|string>|string $columns
-     * @psalm-param IndexType::*|null $indexType
      *
      * Note: The method will quote the `name`, `table`, and `column` parameters before using them in the generated SQL.
      */
@@ -403,14 +389,12 @@ interface CommandInterface
      * Note that the created command isn't executed until you call {@see execute()}.
      *
      * @param string $table The table to delete data from.
-     * @param array|string $condition The condition to put in the `WHERE` part. Please refer to
+     * @param mixed[]|string $condition The condition to put in the `WHERE` part. Please refer to
      * {@see QueryInterface::where()} on how to specify condition.
-     * @param array $params The parameters to bind to the command.
+     * @param ParamsType $params The parameters to bind to the command.
      *
      * @throws Exception
      * @throws InvalidArgumentException
-     *
-     * @psalm-param ParamsType $params
      *
      * Note: The method will quote the `table` parameter before using it in the generated SQL.
      */
@@ -547,9 +531,7 @@ interface CommandInterface
      * @param bool $asValues By default, returns an array of name => value pairs. If set to `true`, returns an array of
      * {@see Param}.
      *
-     * @psalm-return array|Param[]
-     *
-     * @return array The params used in the last query.
+     * @return mixed[]|Param[] The params used in the last query.
      */
     public function getParams(bool $asValues = true): array;
 
@@ -593,7 +575,7 @@ interface CommandInterface
      * Note that the created command isn't executed until you call {@see execute()}.
      *
      * @param string $table The name of the table to insert new rows into.
-     * @param array|QueryInterface $columns The column data (name => value) to insert into the table or an instance of
+     * @param mixed[]|QueryInterface $columns The column data (name => value) to insert into the table or an instance of
      * {@see QueryInterface} to perform `INSERT INTO ... SELECT` SQL statement.
      *
      * @throws Exception
@@ -610,7 +592,7 @@ interface CommandInterface
      * Executes the INSERT command, returning primary key inserted values.
      *
      * @param string $table The name of the table to insert new rows into.
-     * @param array|QueryInterface $columns The column data (name => value) to insert into the table or an instance of
+     * @param mixed[]|QueryInterface $columns The column data (name => value) to insert into the table or an instance of
      * {@see QueryInterface} to perform `INSERT INTO ... SELECT` SQL statement.
      *
      * @throws Exception
@@ -618,11 +600,9 @@ interface CommandInterface
      * @throws InvalidConfigException
      * @throws Throwable
      *
-     * @return array The primary key values.
+     * @return array<string, mixed> The primary key values.
      *
      * Note: The method will quote the `table` and `columns` parameter before using it in the generated SQL.
-     *
-     * @psalm-return array<string, mixed>
      */
     public function insertReturningPks(string $table, array|QueryInterface $columns): array;
 
@@ -659,10 +639,8 @@ interface CommandInterface
      * @throws Exception
      * @throws Throwable If execution failed.
      *
-     * @return array[] All rows of the query result. Each array element is an `array` representing a row of data.
+     * @return list<mixed[]> All rows of the query result. Each array element is an `array` representing a row of data.
      * Empty array if the query results in nothing.
-     *
-     * @psalm-return list<array>
      */
     public function queryAll(): array;
 
@@ -675,7 +653,7 @@ interface CommandInterface
      * @throws Exception
      * @throws Throwable If execution failed.
      *
-     * @return array The first column of the query result. Empty array if the query results in nothing.
+     * @return mixed[] The first column of the query result. Empty array if the query results in nothing.
      */
     public function queryColumn(): array;
 
@@ -687,9 +665,7 @@ interface CommandInterface
      * @throws Exception
      * @throws Throwable If execution failed.
      *
-     * @return array|null The first row as an `array` of the query result. `null` if the query results in nothing.
-     *
-     * @psalm-return array<string,mixed>|null
+     * @return array<string,mixed>|null The first row as an `array` of the query result. `null` if the query results in nothing.
      */
     public function queryOne(): ?array;
 
@@ -701,10 +677,8 @@ interface CommandInterface
      * @throws Exception
      * @throws Throwable If execution failed.
      *
-     * @return false|float|int|string|null The value of the first column in the first row of the query result.
+     * @return null|scalar The value of the first column in the first row of the query result.
      * False if there is no value.
-     *
-     * @psalm-return null|scalar
      */
     public function queryScalar(): bool|string|int|float|null;
 
@@ -750,6 +724,8 @@ interface CommandInterface
 
     /**
      * List all database names in the current connection.
+     *
+     * @return string[] The database names.
      */
     public function showDatabases(): array;
 
@@ -842,15 +818,12 @@ interface CommandInterface
      * Note that the created command isn't executed until you call {@see execute()}.
      *
      * @param string $table The name of the table to update.
-     * @param array $columns The column data (name => value) to update.
-     * @param array|ExpressionInterface|string $condition The condition to put in the WHERE part. Please refer to
+     * @param mixed[] $columns The column data (name => value) to update.
+     * @param mixed[]|ExpressionInterface|string $condition The condition to put in the WHERE part. Please refer to
      * {@see QueryPartsInterface::where()} on how to specify condition.
-     * @param array|ExpressionInterface|string|null $from The FROM part. Please refer to {@see QueryPartsInterface::from()}
+     * @param RawFrom|null $from The FROM part. Please refer to {@see QueryPartsInterface::from()}
      * on how to specify FROM part.
-     * @param array $params The parameters to bind to the command.
-     *
-     * @psalm-param RawFrom|null $from
-     * @psalm-param ParamsType $params
+     * @param ParamsType $params The parameters to bind to the command.
      *
      * @throws Exception
      * @throws InvalidArgumentException
@@ -889,9 +862,9 @@ interface CommandInterface
      * The method will escape the table and column names.
      *
      * @param string $table The name of the table to insert rows into or update rows in.
-     * @param array|QueryInterface $insertColumns The column data (name => value) to insert into the table or an
+     * @param array<string, mixed>|QueryInterface $insertColumns The column data (name => value) to insert into the table or an
      * instance of {@see QueryInterface} to perform `INSERT INTO ... SELECT` SQL statement.
-     * @param array|bool $updateColumns The column data (name => value) to update if it already exists.
+     * @param mixed[]|bool $updateColumns The column data (name => value) to update if it already exists.
      * If `true` is passed, the column data will be updated to match the insert column data.
      * If `false` is passed, no update will be performed if the column data already exist.
      *
@@ -899,9 +872,6 @@ interface CommandInterface
      * @throws InvalidConfigException
      * @throws JsonException
      * @throws NotSupportedException
-     *
-     * @psalm-param array<string, mixed>|QueryInterface $insertColumns
-     * @psalm-param ParamsType $params
      *
      * Note: The method will quote the `table` and `insertColumns`, `updateColumns` parameters before using it in the
      * generated SQL.
@@ -919,9 +889,9 @@ interface CommandInterface
      * it in the generated SQL.
      *
      * @param string $table The name of the table to insert rows into or update rows in.
-     * @param array|QueryInterface $insertColumns The column data (name => value) to insert into the table or an
+     * @param array<string, mixed>|QueryInterface $insertColumns The column data (name => value) to insert into the table or an
      * instance of {@see QueryInterface} to perform `INSERT INTO ... SELECT` SQL statement.
-     * @param array|bool $updateColumns The column data (name => value) to update if it already exists.
+     * @param mixed[]|bool $updateColumns The column data (name => value) to update if it already exists.
      * If `true` is passed, the column data will be updated to match the insert column data.
      * If `false` is passed, no update will be performed if the column data already exist.
      * @param string[]|null $returnColumns The column names to return values from. `null` means all columns.
@@ -931,9 +901,7 @@ interface CommandInterface
      * @throws JsonException
      * @throws NotSupportedException
      *
-     * @psalm-param array<string, mixed>|QueryInterface $insertColumns
-     * @psalm-param ParamsType $params
-     * @psalm-return array<string, mixed>
+     * @return array<string, mixed>
      *
      * @see upsertReturningPks()
      */
@@ -951,9 +919,9 @@ interface CommandInterface
      * generated SQL.
      *
      * @param string $table The name of the table to insert rows into or update rows in.
-     * @param array|QueryInterface $insertColumns The column data (name => value) to insert into the table or an
+     * @param array<string, mixed>|QueryInterface $insertColumns The column data (name => value) to insert into the table or an
      * instance of {@see QueryInterface} to perform `INSERT INTO ... SELECT` SQL statement.
-     * @param array|bool $updateColumns The column data (name => value) to update if it already exists.
+     * @param mixed[]|bool $updateColumns The column data (name => value) to update if it already exists.
      * If `true` is passed, the column data will be updated to match the insert column data.
      * If `false` is passed, no update will be performed if the column data already exist.
      *
@@ -962,8 +930,7 @@ interface CommandInterface
      * @throws JsonException
      * @throws NotSupportedException
      *
-     * @psalm-param array<string, mixed>|QueryInterface $insertColumns
-     * @psalm-param ParamsType $params
+     * @return array<string, mixed>
      *
      * @see upsertReturning()
      */

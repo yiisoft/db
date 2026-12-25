@@ -40,8 +40,7 @@ abstract class AbstractSchema implements SchemaInterface
      */
     protected string $defaultSchema = '';
     /**
-     * @var (ColumnInterface|null)[] Saved columns from query results.
-     * @psalm-var array<string, ColumnInterface|null>
+     * @var array<string, ColumnInterface|null> Saved columns from query results.
      */
     protected array $resultColumns = [];
     /** @var string[][] */
@@ -91,10 +90,10 @@ abstract class AbstractSchema implements SchemaInterface
 
         if ($isCacheEnabled) {
             /** @var ColumnInterface */
-            $this->resultColumns[$cacheKey] = $this->schemaCache->get($cacheKey);
+            $this->resultColumns[$cacheKey] = $this->schemaCache->get($cacheKey); // @phpstan-ignore varTag.noVariable, assign.propertyType
 
             if (isset($this->resultColumns[$cacheKey])) {
-                return $this->resultColumns[$cacheKey];
+                return $this->resultColumns[$cacheKey]; // @phpstan-ignore return.type
             }
         }
 
@@ -296,7 +295,7 @@ abstract class AbstractSchema implements SchemaInterface
     /**
      * @param string $name The table name.
      *
-     * @return array The cache key for the specified table name.
+     * @return mixed[] The cache key for the specified table name.
      */
     abstract protected function getCacheKey(string $name): array;
 
@@ -310,14 +309,14 @@ abstract class AbstractSchema implements SchemaInterface
     /**
      * Returns the cache key for the column metadata received from the query result.
      *
-     * @param array $metadata The column metadata from the query result.
+     * @param mixed[] $metadata The column metadata from the query result.
      */
     abstract protected function getResultColumnCacheKey(array $metadata): string;
 
     /**
      * Creates a new column instance according to the column metadata received from the query result.
      *
-     * @param array $metadata The column metadata from the query result.
+     * @param mixed[] $metadata The column metadata from the query result.
      */
     abstract protected function loadResultColumn(array $metadata): ?ColumnInterface;
 
@@ -407,10 +406,8 @@ abstract class AbstractSchema implements SchemaInterface
      * @param bool $refresh Whether to fetch the latest available table metadata. If this is `false`, cached data may be
      * returned if available.
      *
-     * @return Check[][]|DefaultValue[][]|ForeignKey[][]|Index[]|Index[][]|TableSchemaInterface[] The metadata of the given type for all
+     * @return array<string, Check[]|DefaultValue[]|ForeignKey[]|Index|Index[]|TableSchemaInterface> The metadata of the given type for all
      * tables in the given schema, indexed by table name.
-     *
-     * @psalm-return array<string, Check[]|DefaultValue[]|ForeignKey[]|Index|Index[]|TableSchemaInterface>
      */
     protected function getSchemaMetadata(string $schema, string $type, bool $refresh): array
     {
@@ -443,17 +440,15 @@ abstract class AbstractSchema implements SchemaInterface
      * @param string $type The metadata type.
      * @param bool $refresh whether to reload the table metadata even if it's found in the cache.
      *
-     * @return Check[]|DefaultValue[]|ForeignKey[]|Index|Index[]|TableSchemaInterface|null The metadata of the given type
-     * for the given table.
-     *
-     * @psalm-return (
+     * @return (
      *     $type is SchemaInterface::CHECKS ? Check[] :
      *     $type is SchemaInterface::DEFAULT_VALUES ? DefaultValue[] :
      *     $type is SchemaInterface::FOREIGN_KEYS ? ForeignKey[] :
      *     $type is SchemaInterface::INDEXES ? Index[] :
      *     $type is SchemaInterface::PRIMARY_KEY ? Index|null :
      *     TableSchemaInterface
-     * )
+     * ) The metadata of the given type
+     * for the given table.
      */
     protected function getTableMetadata(
         string $name,

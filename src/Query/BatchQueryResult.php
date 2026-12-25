@@ -11,15 +11,15 @@ use Closure;
  *
  * A batch query is a group of many SQL statements that are executed together as a single unit.
  *
- * @psalm-import-type IndexBy from QueryInterface
- * @psalm-import-type ResultCallback from QueryInterface
+ * @phpstan-import-type IndexBy from QueryInterface
+ * @phpstan-import-type ResultCallback from QueryInterface
  */
 final class BatchQueryResult implements BatchQueryResultInterface
 {
     private int $batchSize = 100;
     private int $index = -1;
     /**
-     * @var array The data retrieved in the current batch.
+     * @var mixed[] The data retrieved in the current batch.
      */
     private array $batch = [];
     /**
@@ -28,13 +28,12 @@ final class BatchQueryResult implements BatchQueryResultInterface
     private ?DataReaderInterface $dataReader = null;
 
     /**
-     * @psalm-var IndexBy|null $indexBy
+     * @var IndexBy|null $indexBy
      */
     private Closure|string|null $indexBy = null;
 
     /**
-     * @var Closure|null A callback function to process the result rows.
-     * @psalm-var ResultCallback|null
+     * @var ResultCallback|null A callback function to process the result rows.
      */
     private ?Closure $resultCallback = null;
 
@@ -117,12 +116,11 @@ final class BatchQueryResult implements BatchQueryResultInterface
     /**
      * Fetches the next batch of data.
      *
-     * @return array The data fetched.
-     *
-     * @psalm-return array<array<string,mixed>|object>
+     * @return array<mixed[]|object|false> The data fetched.
      */
     private function fetchData(): array
     {
+        /** @var array<array<string, mixed>> $rows */
         $rows = $this->getRows();
 
         if ($this->resultCallback === null || empty($rows)) {
@@ -135,7 +133,7 @@ final class BatchQueryResult implements BatchQueryResultInterface
     /**
      * Reads and collects rows for batch.
      *
-     * @psalm-return array<array<string,mixed>>
+     * @return array<mixed[]|object|false>
      */
     private function getRows(): array
     {
@@ -153,7 +151,6 @@ final class BatchQueryResult implements BatchQueryResultInterface
         ) {
             /** @var int|string $key */
             $key = $isContinuousIndex ? $startIndex - $leftCount : $this->dataReader->key();
-            /** @psalm-var array<string, mixed> */
             $rows[$key] = $this->dataReader->current();
         }
 

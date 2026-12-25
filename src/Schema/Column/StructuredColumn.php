@@ -17,6 +17,8 @@ final class StructuredColumn extends AbstractStructuredColumn
 {
     /**
      * @param string|null $value The string retrieved value from the database that can be parsed into an array.
+     *
+     * @return mixed[]|null
      */
     public function phpTypecast(mixed $value): ?array
     {

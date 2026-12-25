@@ -27,10 +27,10 @@ use Yiisoft\Db\Schema\Column\ColumnInterface;
  * Note: That since DataReader is a forward-only stream, you can only traverse it once. Doing it the second time will
  * throw an exception.
  *
- * @extends Iterator<int|string|null, array<string,mixed>|false>
+ * @extends Iterator<int|string|null, mixed[]|false>
  *
- * @psalm-import-type IndexBy from QueryInterface
- * @psalm-import-type ResultCallbackOne from QueryInterface
+ * @phpstan-import-type IndexBy from QueryInterface
+ * @phpstan-import-type ResultCallbackOne from QueryInterface
  */
 interface DataReaderInterface extends Iterator, Countable
 {
@@ -52,7 +52,7 @@ interface DataReaderInterface extends Iterator, Countable
     /**
      * Sets `indexBy` property.
      *
-     * @param Closure|string|null $indexBy The name of the column by which the query results should be indexed by.
+     * @param IndexBy|null $indexBy The name of the column by which the query results should be indexed by.
      * This can also be a `Closure` instance (for example, anonymous function) that returns the index value based
      * on the given row data.
      *
@@ -64,8 +64,6 @@ interface DataReaderInterface extends Iterator, Countable
      *     // return the index value corresponding to $row
      * }
      * ```
-     *
-     * @psalm-param IndexBy|null $indexBy
      */
     public function indexBy(Closure|string|null $indexBy): static;
 
@@ -83,7 +81,7 @@ interface DataReaderInterface extends Iterator, Countable
      * }
      * ```
      *
-     * @psalm-param ResultCallbackOne|null $resultCallback
+     * @param ResultCallbackOne|null $resultCallback
      */
     public function resultCallback(?Closure $resultCallback): static;
 
@@ -91,8 +89,7 @@ interface DataReaderInterface extends Iterator, Countable
      * Sets the columns for type casting the query results.
      * Do not use this method if you want to get the raw data from the query.
      *
-     * @param ColumnInterface[] $typecastColumns
-     * @psalm-param array<string,ColumnInterface> $typecastColumns
+     * @param array<string,ColumnInterface> $typecastColumns
      */
     public function typecastColumns(array $typecastColumns): static;
 }

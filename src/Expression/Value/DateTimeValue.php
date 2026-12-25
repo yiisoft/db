@@ -15,8 +15,8 @@ use Yiisoft\Db\Schema\Column\ColumnInterface;
 /**
  * Represents a value that should be treated as a date and time value for specific column type.
  *
- * @psalm-import-type ColumnInfo from ColumnFactoryInterface
- * @psalm-type SupportedColumnType = ColumnType::DATE|ColumnType::DATETIME|ColumnType::DATETIMETZ|ColumnType::TIME|ColumnType::TIMETZ|ColumnType::TIMESTAMP|ColumnType::BIGINT|ColumnType::INTEGER|ColumnType::FLOAT|ColumnType::DOUBLE|ColumnType::DECIMAL
+ * @phpstan-import-type ColumnInfo from ColumnFactoryInterface
+ * @phpstan-type SupportedColumnType = ColumnType::DATE|ColumnType::DATETIME|ColumnType::DATETIMETZ|ColumnType::TIME|ColumnType::TIMETZ|ColumnType::TIMESTAMP|ColumnType::BIGINT|ColumnType::INTEGER|ColumnType::FLOAT|ColumnType::DOUBLE|ColumnType::DECIMAL
  */
 final class DateTimeValue implements ExpressionInterface
 {
@@ -36,7 +36,7 @@ final class DateTimeValue implements ExpressionInterface
 
     /**
      * @param DateTimeInterface|float|int|string|Stringable $value The value to be treated as a date and time value.
-     * @param string $type The column type. The following types are supported:
+     * @param SupportedColumnType $type The column type. The following types are supported:
      * - {@see ColumnType::DATE}
      * - {@see ColumnType::DATETIME}
      * - {@see ColumnType::DATETIMETZ}
@@ -48,10 +48,7 @@ final class DateTimeValue implements ExpressionInterface
      * - {@see ColumnType::FLOAT}
      * - {@see ColumnType::DOUBLE}
      * - {@see ColumnType::DECIMAL}
-     * @param array $info Additional information about {@see ColumnInterface the column}.
-     *
-     * @psalm-param SupportedColumnType $type
-     * @psalm-param ColumnInfo $info
+     * @param ColumnInfo $info Additional information about {@see ColumnInterface the column}.
      */
     public function __construct(
         public readonly int|float|string|Stringable|DateTimeInterface $value,

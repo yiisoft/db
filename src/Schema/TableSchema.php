@@ -21,8 +21,7 @@ class TableSchema implements TableSchemaInterface
     /** @var Check[] */
     private array $checks = [];
     /**
-     * @var ColumnInterface[]
-     * @psalm-var array<string, ColumnInterface>
+     * @var array<string, ColumnInterface>
      */
     private array $columns = [];
     private ?string $comment = null;

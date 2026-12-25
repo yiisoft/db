@@ -37,9 +37,10 @@
         "yiisoft/db-implementation": "1.0.0"
     },
     "require-dev": {
-        "bamarni/composer-bin-plugin": "^1.8.3",
         "ext-mbstring": "*",
+        "bamarni/composer-bin-plugin": "^1.8.3",
         "friendsofphp/php-cs-fixer": "^3.89.1",
+        "phpstan/phpstan": "^2.4",
         "phpunit/phpunit": "^10.5.45",
         "rector/rector": "^2.6.7",
         "shipmonk/composer-dependency-analyser": "^1.8",
@@ -113,6 +114,7 @@
     },
     "scripts": {
         "dependency-analyser": "composer-dependency-analyser",
+        "phpstan": "phpstan",
         "test": "phpunit --testdox --no-interaction",
         "test-watch": "phpunit-watcher watch"
     }

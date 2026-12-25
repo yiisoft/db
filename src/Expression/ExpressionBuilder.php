@@ -22,7 +22,7 @@ use function substr;
  *
  * @implements ExpressionBuilderInterface<Expression>
  *
- * @psalm-import-type ParamsType from ConnectionInterface
+ * @phpstan-import-type ParamsType from ConnectionInterface
  */
 final class ExpressionBuilder implements ExpressionBuilderInterface
 {
@@ -34,9 +34,8 @@ final class ExpressionBuilder implements ExpressionBuilderInterface
      * This method is called by the query builder to build SQL expressions from {@see ExpressionInterface} objects.
      *
      * @param Expression $expression The expression to build.
-     * @param array $params The parameters to be bound to the query.
-     *
-     * @psalm-param ParamsType $params
+     * @param ParamsType $params The parameters to be bound to the query.
+     * @param-out mixed[] $params The parameters to be bound to the query.
      *
      * @return string SQL expression.
      */
@@ -69,11 +68,8 @@ final class ExpressionBuilder implements ExpressionBuilderInterface
     /**
      * Appends parameters to the list of query parameters replacing non-unique parameters with unique ones.
      *
-     * @param array $expressionParams Parameters to be appended.
-     * @param array $params Parameters to be bound to the query.
-     *
-     * @psalm-param ParamsType $expressionParams
-     * @psalm-param ParamsType $params
+     * @param ParamsType $expressionParams Parameters to be appended.
+     * @param ParamsType $params Parameters to be bound to the query.
      *
      * @return string[] Replacements for non-unique parameters.
      */
@@ -81,7 +77,7 @@ final class ExpressionBuilder implements ExpressionBuilderInterface
     {
         $nonUniqueParams = [];
 
-        /** @psalm-var non-empty-string $name */
+        /** @var non-empty-string $name */
         foreach ($expressionParams as $name => $value) {
             $paramName = $name[0] === ':' ? substr($name, 1) : $name;
 
@@ -116,11 +112,8 @@ final class ExpressionBuilder implements ExpressionBuilderInterface
     /**
      * Build expression values of parameters.
      *
-     * @param array $expressionParams Parameters from the expression.
-     * @param array $params Parameters to be bound to the query.
-     *
-     * @psalm-param ParamsType $expressionParams
-     * @psalm-param ParamsType $params
+     * @param ParamsType $expressionParams Parameters from the expression.
+     * @param ParamsType $params Parameters to be bound to the query.
      *
      * @return string[] Replacements for parameters.
      */
@@ -128,7 +121,7 @@ final class ExpressionBuilder implements ExpressionBuilderInterface
     {
         $replacements = [];
 
-        /** @psalm-var non-empty-string $name */
+        /** @var non-empty-string $name */
         foreach ($expressionParams as $name => $value) {
             if (!$value instanceof ExpressionInterface || $value instanceof Param) {
                 continue;
@@ -137,7 +130,7 @@ final class ExpressionBuilder implements ExpressionBuilderInterface
             $placeholder = $name[0] !== ':' ? ":$name" : $name;
             $replacements[$placeholder] = $this->queryBuilder->buildExpression($value, $params);
 
-            /** @psalm-var ParamsType $params */
+            /** @var ParamsType $params */
             unset($params[$name]);
         }
 
@@ -162,7 +155,7 @@ final class ExpressionBuilder implements ExpressionBuilderInterface
             return $replacements;
         }
 
-        /** @psalm-var non-empty-string $value */
+        /** @var non-empty-string $value */
         foreach ($replacements as $name => $value) {
             if (isset($expressionReplacements[$value])) {
                 $replacements[$name] = $expressionReplacements[$value];
@@ -177,13 +170,9 @@ final class ExpressionBuilder implements ExpressionBuilderInterface
      * Returns a unique name for the parameter without colon at the beginning.
      *
      * @param string $name Name of the parameter without colon at the beginning.
-     * @param array $params Parameters to be bound to the query.
+     * @param ParamsType $params Parameters to be bound to the query.
      *
-     * @psalm-param ParamsType $params
-     *
-     * @return string Unique name of the parameter with colon at the beginning.
-     *
-     * @psalm-return non-empty-string
+     * @return non-empty-string Unique name of the parameter with colon at the beginning.
      */
     private function getUniqueName(string $name, array $params): string
     {

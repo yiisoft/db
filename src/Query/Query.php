@@ -79,39 +79,46 @@ use const SORT_DESC;
  *
  * Query internally uses the {@see AbstractQueryBuilder} class to generate the SQL statement.
  *
- * @psalm-import-type SelectValue from QueryPartsInterface
- * @psalm-import-type IndexBy from QueryInterface
- * @psalm-import-type ResultCallback from QueryInterface
- * @psalm-import-type Join from QueryInterface
- * @psalm-import-type From from QueryInterface
+ * @phpstan-import-type SelectValue from QueryPartsInterface
+ * @phpstan-import-type ParamsType from ConnectionInterface
+ * @phpstan-import-type IndexBy from QueryInterface
+ * @phpstan-import-type ResultCallback from QueryInterface
+ * @phpstan-import-type Join from QueryInterface
+ * @phpstan-import-type From from QueryInterface
  */
 class Query implements QueryInterface
 {
-    /** @psalm-var SelectValue $select */
+    /** @var SelectValue $select */
     protected array $select = [];
     protected ?string $selectOption = null;
     protected bool $distinct = false;
-    /** @psalm-var From */
+    /** @var From */
     protected array $from = [];
+    /** @var mixed[] */
     protected array $groupBy = [];
+    /** @var mixed[]|ExpressionInterface|string|null */
     protected array|ExpressionInterface|string|null $having = null;
-    /** @psalm-var list<Join> */
+    /** @var list<Join> */
     protected array $joins = [];
+    /** @var mixed[] */
     protected array $orderBy = [];
+    /** @var ParamsType */
     protected array $params = [];
-    /** @psalm-var ResultCallback|null $resultCallback */
+    /** @var ResultCallback|null $resultCallback */
     protected ?Closure $resultCallback = null;
+    /** @var mixed[] */
     protected array $union = [];
     /** @var WithQuery[] */
     protected array $withQueries = [];
-    /** @psalm-var IndexBy|null $indexBy */
+    /** @var IndexBy|null $indexBy */
     protected Closure|string|null $indexBy = null;
     protected ExpressionInterface|int|null $limit = null;
     protected ExpressionInterface|int|null $offset = null;
+    /** @var mixed[]|ExpressionInterface|string|null */
     protected array|string|ExpressionInterface|null $where = null;
 
     /**
-     * @psalm-var list<string>
+     * @var list<string>
      */
     protected array $for = [];
 
@@ -125,7 +132,7 @@ class Query implements QueryInterface
         if ($columns instanceof ExpressionInterface) {
             $columns = [$columns];
         } elseif (!is_array($columns)) {
-            /** @var string[] */
+            /** @var list<string> */
             $columns = preg_split('/\s*,\s*/', trim($columns), -1, PREG_SPLIT_NO_EMPTY);
         }
 
@@ -203,7 +210,7 @@ class Query implements QueryInterface
         } elseif (
             is_array($this->having)
             && isset($this->having[0])
-            && strcasecmp((string) $this->having[0], 'and') === 0
+            && strcasecmp((string) $this->having[0], 'and') === 0 // @phpstan-ignore cast.string
         ) {
             $this->having[] = $condition;
         } else {
@@ -245,7 +252,7 @@ class Query implements QueryInterface
         } elseif (
             is_array($this->where)
             && isset($this->where[0])
-            && strcasecmp((string) $this->where[0], 'and') === 0
+            && strcasecmp((string) $this->where[0], 'and') === 0 // @phpstan-ignore cast.string
         ) {
             $this->where[] = $condition;
         } else {
@@ -333,7 +340,7 @@ class Query implements QueryInterface
             return 0;
         }
 
-        /** @psalm-var non-negative-int|string */
+        /** @var non-negative-int|string */
         return $count <= PHP_INT_MAX ? (int) $count : $count;
     }
 
@@ -850,14 +857,13 @@ class Query implements QueryInterface
     }
 
     /**
-     * @return array[]|object[]
-     *
-     * @psalm-param list<array<string,mixed>> $rows
-     * @psalm-return (
-     *     $rows is non-empty-list<array<string,mixed>>
-     *         ? non-empty-array<array<string,mixed>|object>
-     *         : array<array<string,mixed>|object>
+     * @return (
+     *     $rows is non-empty-list<mixed[]>
+     *         ? non-empty-array<mixed[]|object>
+     *         : array<mixed[]|object>
      * )
+     *
+     * @param list<mixed[]> $rows
      */
     protected function index(array $rows): array
     {
@@ -865,21 +871,20 @@ class Query implements QueryInterface
     }
 
     /**
-     * @psalm-param array<string, mixed> $row
-     * @return array<string, mixed>|object
+     * @param mixed[] $row
+     * @return mixed[]|object
      */
     private function callResultCallbackOnOne(array $row): array|object
     {
-        /** @psalm-var ResultCallback $this->resultCallback */
-        return ($this->resultCallback)([$row])[0];
+        return ($this->resultCallback)([$row])[0]; // @phpstan-ignore callable.nonCallable
     }
 
     /**
      * Removes {@see Query::isEmpty()} from the given query condition.
      *
-     * @param array|string $condition The original condition.
+     * @param mixed[]|string $condition The original condition.
      *
-     * @return array|string The condition with {@see Query::isEmpty()} removed.
+     * @return mixed[]|string The condition with {@see Query::isEmpty()} removed.
      */
     private function filterCondition(array|string $condition): array|string
     {
@@ -903,7 +908,7 @@ class Query implements QueryInterface
         /**
          * Operator format: operator, operand 1, operand 2, ...
          *
-         * @psalm-var string $operator
+         * @var string $operator
          */
         $operator = array_shift($condition);
 
@@ -911,7 +916,7 @@ class Query implements QueryInterface
             case 'NOT':
             case 'AND':
             case 'OR':
-                /** @psalm-var array<array-key, array|string> $condition */
+                /** @var array<array-key, mixed[]|string> $condition */
                 foreach ($condition as $i => $operand) {
                     $subCondition = $this->filterCondition($operand);
                     if ($this->isEmpty($subCondition)) {
@@ -970,7 +975,9 @@ class Query implements QueryInterface
     /**
      * Normalizes a format of `ORDER BY` data.
      *
-     * @param array|ExpressionInterface|string $columns The columns value to normalize.
+     * @param mixed[]|ExpressionInterface|string $columns The columns value to normalize.
+     *
+     * @return mixed[]
      *
      * See {@see orderBy()} and {@see addOrderBy()}.
      */
@@ -984,7 +991,7 @@ class Query implements QueryInterface
             return $columns;
         }
 
-        /** @var string[] */
+        /** @var list<string> */
         $columns = preg_split('/\s*,\s*/', trim($columns), -1, PREG_SPLIT_NO_EMPTY);
         $result = [];
 
@@ -1002,8 +1009,8 @@ class Query implements QueryInterface
     /**
      * Normalizes the `SELECT` columns passed to {@see select()} or {@see addSelect()}.
      *
-     * @psalm-param SelectValue|scalar|ExpressionInterface $columns
-     * @psalm-return SelectValue
+     * @param SelectValue|scalar|ExpressionInterface $columns
+     * @return SelectValue
      */
     private function normalizeSelect(array|bool|float|int|string|ExpressionInterface $columns): array
     {

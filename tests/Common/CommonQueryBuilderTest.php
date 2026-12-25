@@ -199,7 +199,7 @@ abstract class CommonQueryBuilderTest extends IntegrationTestCase
     }
 
     /**
-     * @psalm-param array<array-key, string> $columns
+     * @param array<array-key, string> $columns
      */
     #[DataProviderExternal(QueryBuilderProvider::class, 'batchInsert')]
     public function testBatchInsert(

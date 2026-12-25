@@ -17,7 +17,7 @@ use Yiisoft\Db\Expression\Function\Builder\MultiOperandFunctionBuilder;
 abstract class MultiOperandFunction implements ExpressionInterface
 {
     /**
-     * @var array List of operands.
+     * @var mixed[] List of operands.
      */
     protected array $operands = [];
 
@@ -37,7 +37,7 @@ abstract class MultiOperandFunction implements ExpressionInterface
     }
 
     /**
-     * @return array List of operands.
+     * @return mixed[] List of operands.
      */
     public function getOperands(): array
     {

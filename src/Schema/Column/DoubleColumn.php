@@ -23,7 +23,6 @@ class DoubleColumn extends AbstractColumn
 
     public function dbTypecast(mixed $value): ExpressionInterface|float|int|null
     {
-        /** @var ExpressionInterface|float|int|null */
         return match (gettype($value)) {
             GettypeResult::DOUBLE => $value,
             GettypeResult::INTEGER => $value,
@@ -49,6 +48,7 @@ class DoubleColumn extends AbstractColumn
             return null;
         }
 
+        /** @var scalar|null $value */
         return (float) $value;
     }
 }

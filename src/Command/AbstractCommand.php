@@ -65,7 +65,7 @@ use function stream_get_contents;
  *
  * To build `SELECT` SQL statements, please use {@see QueryInterface} and its implementations instead.
  *
- * @psalm-import-type BatchValues from DMLQueryBuilderInterface
+ * @phpstan-import-type BatchValues from DMLQueryBuilderInterface
  */
 abstract class AbstractCommand implements CommandInterface
 {
@@ -380,7 +380,7 @@ abstract class AbstractCommand implements CommandInterface
 
         $this->setSql($sql)->bindValues($params);
 
-        /** @psalm-var array<string, mixed> */
+        /** @var array<string, mixed> */
         return $this->queryInternal(self::QUERY_MODE_ROW | self::QUERY_MODE_EXECUTE);
     }
 
@@ -406,7 +406,7 @@ abstract class AbstractCommand implements CommandInterface
 
     public function queryAll(): array
     {
-        /** @psalm-var list<array>|null $results */
+        /** @var list<mixed[]>|null $results */
         $results = $this->queryInternal(self::QUERY_MODE_ALL);
         return $results ?? [];
     }
@@ -419,7 +419,7 @@ abstract class AbstractCommand implements CommandInterface
 
     public function queryOne(): ?array
     {
-        /** @psalm-var array<string,mixed>|false $results */
+        /** @var array<string,mixed>|false $results */
         $results = $this->queryInternal(self::QUERY_MODE_ROW);
         return is_array($results) ? $results : null;
     }
@@ -522,7 +522,7 @@ abstract class AbstractCommand implements CommandInterface
 
         $this->setSql($sql)->bindValues($params);
 
-        /** @psalm-var array<string, mixed> */
+        /** @var array<string, mixed> */
         return $this->queryInternal(self::QUERY_MODE_ROW | self::QUERY_MODE_EXECUTE);
     }
 

@@ -13,6 +13,7 @@ use function implode;
  * Builds SQL `GREATEST()` function expressions for {@see Greatest} objects.
  *
  * @extends MultiOperandFunctionBuilder<Greatest>
+ * @phpstan-import-type ParamsType from \Yiisoft\Db\Connection\ConnectionInterface
  */
 final class GreatestBuilder extends MultiOperandFunctionBuilder
 {
@@ -20,7 +21,7 @@ final class GreatestBuilder extends MultiOperandFunctionBuilder
      * Builds a SQL `GREATEST()` function expression from the given {@see Greatest} object.
      *
      * @param Greatest $expression The expression to build.
-     * @param array $params The parameters to bind.
+     * @param ParamsType $params The parameters to bind.
      *
      * @return string The SQL `GREATEST()` function expression.
      */

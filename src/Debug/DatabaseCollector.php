@@ -31,28 +31,30 @@ final class DatabaseCollector implements SummaryCollectorInterface
     private const QUERY_STATUS_SUCCESS = 'success';
 
     /**
-     * @psalm-var array<string, array{
-     *     rowNumber: int,
-     *     transactionId: int,
-     *     sql: string,
-     *     rawSql: string,
-     *     params: array,
-     *     line: string,
+     * @var array<string, array{
+     *     position?: int,
+     *     transactionId?: int,
+     *     sql?: string,
+     *     rawSql?: string,
+     *     params?: mixed[],
+     *     line?: string,
      *     status: string,
-     *     actions: array<string, mixed>
-     *     }>
+     *     actions?: list<array{action: string, time?: float, line?: string}>,
+     *     rowsNumber?: int,
+     *     exception?: Throwable,
+     * }>
      */
     private array $queries = [];
     /**
-     * @psalm-var array<int, array{
-     *     id: int,
-     *     position: int,
+     * @var array<int, array{
+     *     id?: int,
+     *     position?: int,
      *     status: string,
-     *     line: string,
-     *     level: string|null,
-     *     actions: array<string, mixed>,
-     *     exception: Throwable|null,
-     *     }>
+     *     line?: string,
+     *     level?: string|null,
+     *     actions?: list<array{action: string, time?: float, line?: string}>,
+     *     exception?: Throwable,
+     * }>
      */
     private array $transactions = [];
 
@@ -60,7 +62,7 @@ final class DatabaseCollector implements SummaryCollectorInterface
     private int $currentTransactionId = 0;
 
     /**
-     * @psalm-suppress InvalidPropertyAssignmentValue
+     * @param mixed[] $params
      */
     public function collectQueryStart(
         string $id,
@@ -86,9 +88,6 @@ final class DatabaseCollector implements SummaryCollectorInterface
         ];
     }
 
-    /**
-     * @psalm-suppress InvalidPropertyAssignmentValue
-     */
     public function collectQueryEnd(
         string $id,
         int $rowsNumber,
@@ -101,9 +100,6 @@ final class DatabaseCollector implements SummaryCollectorInterface
         ];
     }
 
-    /**
-     * @psalm-suppress InvalidPropertyAssignmentValue
-     */
     public function collectQueryError(
         string $id,
         Throwable $exception,
@@ -116,9 +112,6 @@ final class DatabaseCollector implements SummaryCollectorInterface
         ];
     }
 
-    /**
-     * @psalm-suppress InvalidPropertyAssignmentValue
-     */
     public function collectTransactionStart(
         ?string $isolationLevel,
         string $line,
@@ -139,9 +132,6 @@ final class DatabaseCollector implements SummaryCollectorInterface
         ];
     }
 
-    /**
-     * @psalm-suppress InvalidPropertyAssignmentValue
-     */
     public function collectTransactionRollback(
         string $line,
     ): void {
@@ -154,9 +144,6 @@ final class DatabaseCollector implements SummaryCollectorInterface
         ++$this->currentTransactionId;
     }
 
-    /**
-     * @psalm-suppress InvalidPropertyAssignmentValue
-     */
     public function collectTransactionCommit(
         string $line,
     ): void {
@@ -169,9 +156,13 @@ final class DatabaseCollector implements SummaryCollectorInterface
         ++$this->currentTransactionId;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function getCollected(): array
     {
         $queries = array_values($this->queries);
+        /** @var list<array{position: int}> $queries */
         usort($queries, fn(array $a, array $b) => $a['position'] <=> $b['position']);
 
         return [
@@ -180,6 +171,9 @@ final class DatabaseCollector implements SummaryCollectorInterface
         ];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function getSummary(): array
     {
         return [

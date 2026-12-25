@@ -22,7 +22,6 @@ class IntegerColumn extends AbstractColumn
 
     public function dbTypecast(mixed $value): int|ExpressionInterface|null
     {
-        /** @var ExpressionInterface|int|null */
         return match (gettype($value)) {
             GettypeResult::INTEGER => $value,
             GettypeResult::NULL => null,
@@ -46,6 +45,7 @@ class IntegerColumn extends AbstractColumn
             return null;
         }
 
+        /** @var scalar|null $value */
         return (int) $value;
     }
 }

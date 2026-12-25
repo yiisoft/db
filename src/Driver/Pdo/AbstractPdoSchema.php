@@ -20,7 +20,7 @@ abstract class AbstractPdoSchema extends AbstractSchema
      *
      * @throws NotSupportedException If the connection is not a PDO connection.
      *
-     * @return array The cache key.
+     * @return mixed[] The cache key.
      */
     protected function generateCacheKey(): array
     {

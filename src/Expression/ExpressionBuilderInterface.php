@@ -16,7 +16,8 @@ namespace Yiisoft\Db\Expression;
  *
  * @see ExpressionInterface
  *
- * @template T as ExpressionInterface
+ * @template T of ExpressionInterface
+ * @phpstan-import-type ParamsType from \Yiisoft\Db\Connection\ConnectionInterface
  */
 interface ExpressionBuilderInterface
 {
@@ -24,12 +25,10 @@ interface ExpressionBuilderInterface
      * Method builds the raw SQL from the expression that will not be additionally
      * escaped or quoted.
      *
-     * @param ExpressionInterface $expression The expression to be built.
-     * @param array $params The binding parameters.
+     * @param T $expression The expression to be built.
+     * @param ParamsType $params The binding parameters.
      *
      * @return string The raw SQL that will not be additionally escaped or quoted.
-     *
-     * @psalm-param T $expression
      */
     public function build(ExpressionInterface $expression, array &$params = []): string;
 }

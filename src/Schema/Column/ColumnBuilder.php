@@ -11,7 +11,7 @@ use const PHP_INT_SIZE;
 /**
  * Column builder for database {@see ColumnInterface} instances.
  *
- * @psalm-import-type ColumnInfo from ColumnFactoryInterface
+ * @phpstan-import-type ColumnInfo from ColumnFactoryInterface
  */
 class ColumnBuilder
 {
@@ -257,9 +257,7 @@ class ColumnBuilder
      * Builds a column with the abstract type `structured`.
      *
      * @param string|null $dbType The DB type of the column.
-     * @param ColumnInterface[] $columns The columns (name -> instance) that the structured column should contain.
-     *
-     * @psalm-param array<string, ColumnInterface> $columns
+     * @param array<string, ColumnInterface> $columns The columns (name -> instance) that the structured column should contain.
      */
     public static function structured(?string $dbType = null, array $columns = []): ColumnInterface
     {

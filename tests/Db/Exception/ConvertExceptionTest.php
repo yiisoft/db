@@ -14,8 +14,6 @@ use const PHP_EOL;
 
 /**
  * @group db
- *
- * @psalm-suppress PropertyNotSetInConstructor
  */
 final class ConvertExceptionTest extends TestCase
 {

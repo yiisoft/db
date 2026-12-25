@@ -28,6 +28,7 @@ use const JSON_THROW_ON_ERROR;
  * Builds expressions for {@see JsonValue}.
  *
  * @implements ExpressionBuilderInterface<JsonValue>
+ * @phpstan-import-type ParamsType from \Yiisoft\Db\Connection\ConnectionInterface
  */
 final class JsonValueBuilder implements ExpressionBuilderInterface
 {
@@ -37,7 +38,7 @@ final class JsonValueBuilder implements ExpressionBuilderInterface
      * The method builds the raw SQL from the `$expression` that won't be additionally escaped or quoted.
      *
      * @param JsonValue $expression The expression to build.
-     * @param array $params The binding parameters.
+     * @param ParamsType $params The binding parameters.
      *
      * @return string The raw SQL that won't be additionally escaped or quoted.
      */
@@ -71,6 +72,7 @@ final class JsonValueBuilder implements ExpressionBuilderInterface
 
     /**
      * Builds a SQL expression for a string value.
+     * @param ParamsType $params The binding parameters.
      */
     protected function buildStringValue(string $value, array &$params): string
     {
@@ -82,7 +84,7 @@ final class JsonValueBuilder implements ExpressionBuilderInterface
     /**
      * Builds a SQL expression for an array value.
      *
-     * @param array $params The binding parameters.
+     * @param ParamsType $params The binding parameters.
      */
     protected function buildValue(mixed $value, array &$params): string
     {
