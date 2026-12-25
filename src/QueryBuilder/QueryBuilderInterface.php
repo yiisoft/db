@@ -61,7 +61,7 @@ interface QueryBuilderInterface extends DDLQueryBuilderInterface, DMLQueryBuilde
      * - other values are bound as parameters.
      *
      * @param mixed $value The PHP value to be converted to SQL.
-     * @param mixed[] $params The parameters array to which the bound parameters will be added.
+     * @param ParamsType $params The parameters array to which the bound parameters will be added.
      *
      * @throws InvalidArgumentException
      *

@@ -39,7 +39,7 @@ final class LogicalBuilder implements ExpressionBuilderInterface
      */
     public function build(ExpressionInterface $expression, array &$params = []): string
     {
-        $parts = $this->buildExpressions($expression->expressions, $params); // @phpstan-ignore argument.type
+        $parts = $this->buildExpressions($expression->expressions, $params);
 
         if (empty($parts)) {
             return '';

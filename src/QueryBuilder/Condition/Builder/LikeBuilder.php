@@ -76,7 +76,7 @@ class LikeBuilder implements ExpressionBuilderInterface
             $values = [$values];
         }
 
-        $column = $this->prepareColumn($expression, $params); // @phpstan-ignore argument.type
+        $column = $this->prepareColumn($expression, $params);
 
         $parts = [];
         foreach ($values as $value) {

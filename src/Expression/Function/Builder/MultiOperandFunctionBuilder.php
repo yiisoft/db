@@ -18,6 +18,7 @@ use function is_string;
  *
  * @template T of MultiOperandFunction
  * @implements ExpressionBuilderInterface<T>
+  * @phpstan-import-type ParamsType from \Yiisoft\Db\Connection\ConnectionInterface
  */
 abstract class MultiOperandFunctionBuilder implements ExpressionBuilderInterface
 {
@@ -27,7 +28,7 @@ abstract class MultiOperandFunctionBuilder implements ExpressionBuilderInterface
      * Builds a SQL multi-operand function expression from the given {@see MultiOperandFunction} instance.
      *
      * @param T $expression The expression to build.
-     * @param mixed[] $params The parameters to be bound to the query.
+     * @param ParamsType $params The parameters to be bound to the query.
      *
      * @return string SQL multi-operand function expression.
      */
@@ -52,7 +53,7 @@ abstract class MultiOperandFunctionBuilder implements ExpressionBuilderInterface
      * Builds a SQL multi-operand function expression from the given {@see MultiOperandFunction} instance.
      *
      * @param T $expression The expression to build from.
-     * @param mixed[] $params The parameters to be bound to the query.
+     * @param ParamsType $params The parameters to be bound to the query.
      *
      * @return string SQL multi-operand function expression.
      */
@@ -60,7 +61,7 @@ abstract class MultiOperandFunctionBuilder implements ExpressionBuilderInterface
 
     /**
      * Builds an operand expression of the multi-operand function.
-     * @param mixed[] $params The binding parameters.
+     * @param ParamsType $params The binding parameters.
      */
     protected function buildOperand(mixed $operand, array &$params): string
     {

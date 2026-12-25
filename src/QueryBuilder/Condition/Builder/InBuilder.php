@@ -66,12 +66,12 @@ class InBuilder implements ExpressionBuilderInterface
         }
 
         if ($values instanceof QueryInterface) {
-            return $this->buildSubqueryInCondition($operator, $column, $values, $params); // @phpstan-ignore argument.type
+            return $this->buildSubqueryInCondition($operator, $column, $values, $params);
         }
 
         if (is_array($column)) {
             if (count($column) > 1) {
-                return $this->buildCompositeInCondition($operator, $column, $values, $params); // @phpstan-ignore argument.type
+                return $this->buildCompositeInCondition($operator, $column, $values, $params);
             }
             $column = reset($column);
             if ($column instanceof ExpressionInterface) {
@@ -90,7 +90,7 @@ class InBuilder implements ExpressionBuilderInterface
             $nullConditionOperator = $operator === 'IN' ? 'OR' : 'AND';
         }
 
-        $sqlValues = $this->buildValues($column, $values, $params); // @phpstan-ignore argument.type
+        $sqlValues = $this->buildValues($column, $values, $params);
 
         if (empty($sqlValues)) {
             return $nullCondition ?? ($operator === 'IN' ? '0=1' : '');
@@ -133,7 +133,7 @@ class InBuilder implements ExpressionBuilderInterface
                 continue;
             }
 
-            $sqlValues[] = $this->queryBuilder->buildValue($value, $params); // @phpstan-ignore parameterByRef.type
+            $sqlValues[] = $this->queryBuilder->buildValue($value, $params);
         }
 
         return $sqlValues;
@@ -203,7 +203,7 @@ class InBuilder implements ExpressionBuilderInterface
                 }
 
                 $vs[] = isset($value[$column])
-                    ? $this->queryBuilder->buildValue($value[$column], $params) // @phpstan-ignore parameterByRef.type
+                    ? $this->queryBuilder->buildValue($value[$column], $params)
                     : 'NULL';
             }
             $vss[] = '(' . implode(', ', $vs) . ')';

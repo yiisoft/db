@@ -200,7 +200,7 @@ abstract class AbstractDQLQueryBuilder implements DQLQueryBuilderInterface
     {
         return $this->queryBuilder
             ->getExpressionBuilder($expression)
-            ->build($expression, $params); // @phpstan-ignore parameterByRef.type
+            ->build($expression, $params);
     }
 
     public function buildFor(array $values): string
@@ -369,7 +369,7 @@ abstract class AbstractDQLQueryBuilder implements DQLQueryBuilderInterface
             $isIndexString = is_string($i);
 
             if (!is_string($column)) {
-                $columns[$i] = $this->queryBuilder->buildValue($column, $params); // @phpstan-ignore parameterByRef.type
+                $columns[$i] = $this->queryBuilder->buildValue($column, $params);
             } elseif (!str_contains($column, '(')) {
                 if (!$isIndexString
                     && preg_match('/^(.*?)(?i:\s+as\s+|\s+)([\w\-_.]+)$/', $column, $matches) === 1

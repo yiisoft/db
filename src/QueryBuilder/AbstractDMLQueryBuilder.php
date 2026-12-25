@@ -234,7 +234,7 @@ abstract class AbstractDMLQueryBuilder implements DMLQueryBuilderInterface
                     $value = $columns[$columnName]->dbTypecast($value);
                 }
 
-                $placeholders[$columnName] = $queryBuilder->buildValue($value, $params); // @phpstan-ignore parameterByRef.type
+                $placeholders[$columnName] = $queryBuilder->buildValue($value, $params);
 
                 ++$i;
             }
@@ -368,7 +368,7 @@ abstract class AbstractDMLQueryBuilder implements DMLQueryBuilderInterface
             $placeholders[] = $this->queryBuilder->buildValue($value, $params);
         }
 
-        return [array_keys($columns), $placeholders, '', $params]; // @phpstan-ignore return.type
+        return [array_keys($columns), $placeholders, '', $params];
     }
 
     /**
@@ -416,9 +416,9 @@ abstract class AbstractDMLQueryBuilder implements DMLQueryBuilderInterface
                     $value->type($tableColumns[$name]);
                 }
 
-                $builtValue = $queryBuilder->buildExpression($value, $params); // @phpstan-ignore argument.type
+                $builtValue = $queryBuilder->buildExpression($value, $params);
             } else {
-                $builtValue = $queryBuilder->buildValue($value, $params); // @phpstan-ignore parameterByRef.type
+                $builtValue = $queryBuilder->buildValue($value, $params);
             }
 
             $sets[] = "$columnPrefix$quotedName=$builtValue";

@@ -33,7 +33,7 @@ class SimpleBuilder implements ExpressionBuilderInterface
         $value = $expression->value;
 
         $column = $column instanceof ExpressionInterface
-            ? $this->queryBuilder->buildExpression($column, $params) // @phpstan-ignore argument.type
+            ? $this->queryBuilder->buildExpression($column, $params)
             : $this->queryBuilder->getQuoter()->quoteColumnName($column);
 
         if ($value === null) {
@@ -41,7 +41,7 @@ class SimpleBuilder implements ExpressionBuilderInterface
         }
 
         if ($value instanceof ExpressionInterface) {
-            return "$column $operator {$this->queryBuilder->buildExpression($value, $params)}"; // @phpstan-ignore argument.type
+            return "$column $operator {$this->queryBuilder->buildExpression($value, $params)}";
         }
 
         return "$column $operator {$this->queryBuilder->buildValue($value, $params)}";

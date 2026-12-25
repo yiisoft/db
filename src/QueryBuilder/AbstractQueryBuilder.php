@@ -258,30 +258,30 @@ abstract class AbstractQueryBuilder implements QueryBuilderInterface
         return match (gettype($value)) {
             GettypeResult::ARRAY => $this->buildExpression(
                 array_is_list($value) ? new ArrayValue($value) : new JsonValue($value),
-                $params, // @phpstan-ignore argument.type
+                $params,
             ),
             GettypeResult::BOOLEAN => $value ? static::TRUE_VALUE : static::FALSE_VALUE,
             GettypeResult::DOUBLE => (string) $value,
             GettypeResult::INTEGER => (string) $value,
             GettypeResult::NULL => 'NULL',
             GettypeResult::OBJECT => match (true) {
-                $value instanceof Param => $this->bindParam($value, $params), // @phpstan-ignore argument.type
-                $value instanceof ExpressionInterface => $this->buildExpression($value, $params), // @phpstan-ignore argument.type
-                $value instanceof StringableStream => $this->bindParam(new Param($value->getValue(), DataType::LOB), $params), // @phpstan-ignore argument.type
-                $value instanceof Stringable => $this->bindParam(new Param((string) $value, DataType::STRING), $params), // @phpstan-ignore argument.type
+                $value instanceof Param => $this->bindParam($value, $params),
+                $value instanceof ExpressionInterface => $this->buildExpression($value, $params),
+                $value instanceof StringableStream => $this->bindParam(new Param($value->getValue(), DataType::LOB), $params),
+                $value instanceof Stringable => $this->bindParam(new Param((string) $value, DataType::STRING), $params),
                 $value instanceof BackedEnum => is_string($value->value)
-                    ? $this->bindParam(new Param($value->value, DataType::STRING), $params) // @phpstan-ignore argument.type
+                    ? $this->bindParam(new Param($value->value, DataType::STRING), $params)
                     : (string) $value->value,
-                $value instanceof UnitEnum => $this->bindParam(new Param($value->name, DataType::STRING), $params), // @phpstan-ignore argument.type
-                $value instanceof Iterator && $value->key() === 0 => $this->buildExpression(new ArrayValue($value), $params), // @phpstan-ignore argument.type
-                $value instanceof Traversable => $this->buildExpression(new JsonValue($value), $params), // @phpstan-ignore argument.type
-                $value instanceof JsonSerializable => $this->buildExpression(new JsonValue($value), $params), // @phpstan-ignore argument.type
-                default => $this->bindParam($value, $params), // @phpstan-ignore argument.type
+                $value instanceof UnitEnum => $this->bindParam(new Param($value->name, DataType::STRING), $params),
+                $value instanceof Iterator && $value->key() === 0 => $this->buildExpression(new ArrayValue($value), $params),
+                $value instanceof Traversable => $this->buildExpression(new JsonValue($value), $params),
+                $value instanceof JsonSerializable => $this->buildExpression(new JsonValue($value), $params),
+                default => $this->bindParam($value, $params),
             },
-            GettypeResult::RESOURCE => $this->bindParam(new Param($value, DataType::LOB), $params), // @phpstan-ignore argument.type
+            GettypeResult::RESOURCE => $this->bindParam(new Param($value, DataType::LOB), $params),
             GettypeResult::RESOURCE_CLOSED => throw new InvalidArgumentException('Resource is closed.'),
-            GettypeResult::STRING => $this->bindParam(new Param($value, DataType::STRING), $params), // @phpstan-ignore argument.type
-            default => $this->bindParam($value, $params), // @phpstan-ignore argument.type
+            GettypeResult::STRING => $this->bindParam(new Param($value, DataType::STRING), $params),
+            default => $this->bindParam($value, $params),
         };
     }
 
