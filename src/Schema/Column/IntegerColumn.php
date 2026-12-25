@@ -22,6 +22,7 @@ class IntegerColumn extends AbstractColumn
 
     public function dbTypecast(mixed $value): int|ExpressionInterface|null
     {
+        /** @var ExpressionInterface|int|null */
         return match (gettype($value)) {
             GettypeResult::INTEGER => $value,
             GettypeResult::NULL => null,
@@ -32,7 +33,7 @@ class IntegerColumn extends AbstractColumn
                 $value instanceof ExpressionInterface => $value,
                 $value instanceof BackedEnum => $value->value === '' ? null : (int) $value->value,
                 $value instanceof DateTimeInterface => $value->getTimestamp(),
-                $value instanceof Stringable => ($val = (string) $value) === '' ? null : (int) $val,
+                $value instanceof Stringable => ($val = (string) $value) === '' ? null : (int) $val, // @phpstan-ignore cast.int
                 default => $this->throwWrongTypeException($value::class),
             },
             default => $this->throwWrongTypeException(gettype($value)),
@@ -45,7 +46,6 @@ class IntegerColumn extends AbstractColumn
             return null;
         }
 
-        /** @var scalar|null $value */
-        return (int) $value;
+        return (int) $value; // @phpstan-ignore cast.int
     }
 }

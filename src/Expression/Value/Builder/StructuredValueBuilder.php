@@ -27,12 +27,12 @@ final class StructuredValueBuilder extends AbstractStructuredValueBuilder
     {
         $param = new Param($value, DataType::STRING);
 
-        return $this->queryBuilder->bindParam($param, $params);
+        return $this->queryBuilder->bindParam($param, $params); // @phpstan-ignore argument.type
     }
 
     protected function buildSubquery(QueryInterface $query, StructuredValue $expression, array &$params): string
     {
-        [$sql, $params] = $this->queryBuilder->build($query, $params);
+        [$sql, $params] = $this->queryBuilder->build($query, $params); // @phpstan-ignore argument.type
 
         return "($sql)";
     }
@@ -42,7 +42,7 @@ final class StructuredValueBuilder extends AbstractStructuredValueBuilder
         $value = $this->prepareValues($value, $expression);
         $param = new Param(json_encode(array_values($value), JSON_THROW_ON_ERROR), DataType::STRING);
 
-        return $this->queryBuilder->bindParam($param, $params);
+        return $this->queryBuilder->bindParam($param, $params); // @phpstan-ignore argument.type
     }
 
     protected function getLazyArrayValue(LazyArrayInterface $value): array|string

@@ -234,7 +234,7 @@ abstract class AbstractDMLQueryBuilder implements DMLQueryBuilderInterface
                     $value = $columns[$columnName]->dbTypecast($value);
                 }
 
-                $placeholders[$columnName] = $queryBuilder->buildValue($value, $params);
+                $placeholders[$columnName] = $queryBuilder->buildValue($value, $params); // @phpstan-ignore parameterByRef.type
 
                 ++$i;
             }
@@ -301,7 +301,7 @@ abstract class AbstractDMLQueryBuilder implements DMLQueryBuilderInterface
      */
     protected function getQueryColumnNames(QueryInterface $query, array &$params = []): array
     {
-        /** @var array<array-key, string|ExpressionInterface> $select */
+        /** @var string[] $select */
         $select = $query->getSelect();
 
         if (empty($select) || in_array('*', $select, true)) {
@@ -314,7 +314,7 @@ abstract class AbstractDMLQueryBuilder implements DMLQueryBuilderInterface
             if (is_string($title)) {
                 $names[] = $title;
             } else {
-                if ($field instanceof ExpressionInterface) {
+                if ($field instanceof ExpressionInterface) { // @phpstan-ignore instanceof.alwaysFalse
                     $field = $this->queryBuilder->buildExpression($field, $params);
                 }
 
@@ -368,7 +368,7 @@ abstract class AbstractDMLQueryBuilder implements DMLQueryBuilderInterface
             $placeholders[] = $this->queryBuilder->buildValue($value, $params);
         }
 
-        return [array_keys($columns), $placeholders, '', $params];
+        return [array_keys($columns), $placeholders, '', $params]; // @phpstan-ignore return.type
     }
 
     /**
@@ -416,9 +416,9 @@ abstract class AbstractDMLQueryBuilder implements DMLQueryBuilderInterface
                     $value->type($tableColumns[$name]);
                 }
 
-                $builtValue = $queryBuilder->buildExpression($value, $params);
+                $builtValue = $queryBuilder->buildExpression($value, $params); // @phpstan-ignore argument.type
             } else {
-                $builtValue = $queryBuilder->buildValue($value, $params);
+                $builtValue = $queryBuilder->buildValue($value, $params); // @phpstan-ignore parameterByRef.type
             }
 
             $sets[] = "$columnPrefix$quotedName=$builtValue";

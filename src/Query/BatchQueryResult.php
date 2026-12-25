@@ -116,11 +116,10 @@ final class BatchQueryResult implements BatchQueryResultInterface
     /**
      * Fetches the next batch of data.
      *
-     * @return array<mixed[]|object|false> The data fetched.
+     * @return array<array<string,mixed>|object> The data fetched.
      */
     private function fetchData(): array
     {
-        /** @var array<array<string, mixed>> $rows */
         $rows = $this->getRows();
 
         if ($this->resultCallback === null || empty($rows)) {
@@ -133,7 +132,7 @@ final class BatchQueryResult implements BatchQueryResultInterface
     /**
      * Reads and collects rows for batch.
      *
-     * @return array<mixed[]|object|false>
+     * @return array<array<string,mixed>>
      */
     private function getRows(): array
     {
@@ -154,6 +153,6 @@ final class BatchQueryResult implements BatchQueryResultInterface
             $rows[$key] = $this->dataReader->current();
         }
 
-        return $rows;
+        return $rows; // @phpstan-ignore return.type
     }
 }

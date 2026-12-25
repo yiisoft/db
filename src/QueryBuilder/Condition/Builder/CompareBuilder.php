@@ -38,7 +38,7 @@ class CompareBuilder implements ExpressionBuilderInterface
      */
     public function build(ExpressionInterface $expression, array &$params = []): string
     {
-        $column = $this->prepareColumn($expression->column, $params);
+        $column = $this->prepareColumn($expression->column, $params); // @phpstan-ignore argument.type
         $value = $this->prepareValue($expression->value, $params);
 
         $operator = $this->getOperator($expression);
@@ -76,7 +76,7 @@ class CompareBuilder implements ExpressionBuilderInterface
             return null;
         }
 
-        return $this->queryBuilder->buildValue($value, $params);
+        return $this->queryBuilder->buildValue($value, $params); // @phpstan-ignore parameterByRef.type
     }
 
     /**

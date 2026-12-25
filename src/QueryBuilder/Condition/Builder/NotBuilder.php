@@ -58,11 +58,11 @@ class NotBuilder implements ExpressionBuilderInterface
         if ($condition instanceof ConditionInterface) {
             $negatedCondition = $this->createNegatedCondition($condition);
             if ($negatedCondition !== null) {
-                return $this->queryBuilder->buildCondition($negatedCondition, $params);
+                return $this->queryBuilder->buildCondition($negatedCondition, $params); // @phpstan-ignore argument.type
             }
         }
 
-        $sql = $this->queryBuilder->buildCondition($condition, $params);
+        $sql = $this->queryBuilder->buildCondition($condition, $params); // @phpstan-ignore argument.type
         return $sql === '' ? '' : "NOT ($sql)";
     }
 

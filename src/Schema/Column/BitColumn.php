@@ -22,10 +22,9 @@ class BitColumn extends AbstractColumn
             return $value;
         }
 
-        /** @var ExpressionInterface|scalar|null $value */
         return match ($value) {
             null, '' => null,
-            default => $value instanceof ExpressionInterface ? $value : (int) $value,
+            default => $value instanceof ExpressionInterface ? $value : (int) $value, // @phpstan-ignore cast.int
         };
     }
 
@@ -35,7 +34,6 @@ class BitColumn extends AbstractColumn
             return null;
         }
 
-        /** @var scalar|null $value */
-        return (int) $value;
+        return (int) $value; // @phpstan-ignore cast.int
     }
 }

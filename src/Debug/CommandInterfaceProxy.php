@@ -391,7 +391,7 @@ final class CommandInterfaceProxy implements CommandInterface
         array|QueryInterface $insertColumns,
         array|bool $updateColumns = true,
     ): array {
-        /** @var array<string, mixed> */
+        /** @var mixed[] */
         return $this->decorated->{__FUNCTION__}(...func_get_args()); // @phpstan-ignore argument.type
     }
 

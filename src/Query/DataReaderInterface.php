@@ -27,7 +27,7 @@ use Yiisoft\Db\Schema\Column\ColumnInterface;
  * Note: That since DataReader is a forward-only stream, you can only traverse it once. Doing it the second time will
  * throw an exception.
  *
- * @extends Iterator<int|string|null, mixed[]|false>
+ * @extends Iterator<int|string|null, array<string,mixed>|false>
  *
  * @phpstan-import-type IndexBy from QueryInterface
  * @phpstan-import-type ResultCallbackOne from QueryInterface

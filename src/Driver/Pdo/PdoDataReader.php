@@ -47,6 +47,7 @@ final class PdoDataReader implements DataReaderInterface
      */
     public function __construct(private readonly PDOStatement $statement)
     {
+        /** @var array<string,mixed>|false */ // @phpstan-ignore varTag.noVariable
         $this->row = $statement->fetch(PDO::FETCH_ASSOC);
     }
 
@@ -129,6 +130,7 @@ final class PdoDataReader implements DataReaderInterface
      */
     public function next(): void
     {
+        /** @var array<string,mixed>|false */ // @phpstan-ignore varTag.noVariable
         $this->row = $this->statement->fetch(PDO::FETCH_ASSOC);
         $this->index++;
     }

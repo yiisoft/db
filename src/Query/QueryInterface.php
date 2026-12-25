@@ -28,8 +28,8 @@ use Yiisoft\Db\QueryBuilder\QueryBuilderInterface;
  * Sorting is supported via {@see orderBy()} and items can be limited to match some conditions using {@see where()}.
  *
  * @phpstan-type IndexBy = Closure(mixed[]|object):int|string
- * @phpstan-type ResultCallback = Closure(non-empty-array<mixed[]>):non-empty-array<mixed[]|object>
- * @phpstan-type ResultCallbackOne = Closure(mixed[]):(mixed[]|object)
+ * @phpstan-type ResultCallback = Closure(non-empty-array<array<string,mixed>>):non-empty-array<array<string,mixed>|object>
+ * @phpstan-type ResultCallbackOne = Closure(array<string,mixed>):(array<string,mixed>|object)
  * @phpstan-type JoinTable = array<ExpressionInterface|string>|ExpressionInterface|string
  * @phpstan-type Join = list{string, JoinTable, mixed[]|ExpressionInterface|string}
  * @phpstan-type From = array<string|ExpressionInterface>

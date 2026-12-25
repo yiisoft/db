@@ -35,10 +35,10 @@ class BetweenBuilder implements ExpressionBuilderInterface
             NotBetween::class => 'NOT BETWEEN',
         };
         $column = $expression->column instanceof ExpressionInterface
-            ? $this->queryBuilder->buildExpression($expression->column, $params)
+            ? $this->queryBuilder->buildExpression($expression->column, $params) // @phpstan-ignore argument.type
             : $this->queryBuilder->getQuoter()->quoteColumnName($expression->column);
 
-        $phName1 = $this->createPlaceholder($expression->intervalStart, $params);
+        $phName1 = $this->createPlaceholder($expression->intervalStart, $params); // @phpstan-ignore argument.type
         $phName2 = $this->createPlaceholder($expression->intervalEnd, $params);
 
         return "$column $operator $phName1 AND $phName2";

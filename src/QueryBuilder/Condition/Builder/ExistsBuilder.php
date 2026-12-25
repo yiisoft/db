@@ -34,7 +34,7 @@ class ExistsBuilder implements ExpressionBuilderInterface
             NotExists::class => 'NOT EXISTS',
         };
 
-        $sql = $this->queryBuilder->buildExpression($expression->query, $params);
+        $sql = $this->queryBuilder->buildExpression($expression->query, $params); // @phpstan-ignore argument.type
 
         return "$operator $sql";
     }

@@ -19,7 +19,6 @@ use Yiisoft\Db\Expression\Function\Shortest;
  * ```
  *
  * @extends MultiOperandFunctionBuilder<Shortest>
- * @phpstan-import-type ParamsType from \Yiisoft\Db\Connection\ConnectionInterface
  */
 final class ShortestBuilder extends MultiOperandFunctionBuilder
 {
@@ -27,7 +26,7 @@ final class ShortestBuilder extends MultiOperandFunctionBuilder
      * Builds a SQL expression to represent the function which returns the shortest string.
      *
      * @param Shortest $expression The expression to build.
-     * @param ParamsType $params The parameters to bind.
+     * @param mixed[] $params The parameters to bind.
      *
      * @return string The SQL expression.
      */

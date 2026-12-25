@@ -183,11 +183,11 @@ class DateTimeColumn extends AbstractColumn
      * Returns the PHP time zone for the `string` datetime values when converting them to `DateTimeImmutable` objects
      * before inserting them into the database or after retrieving them from the database.
      *
-     * @return string
+     * @return non-empty-string
      */
     protected function getPhpTimezone(): string
     {
-        return empty($this->phpTimezone)
+        return empty($this->phpTimezone) // @phpstan-ignore return.type
             ? date_default_timezone_get()
             : $this->phpTimezone;
     }

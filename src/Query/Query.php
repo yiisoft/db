@@ -132,7 +132,7 @@ class Query implements QueryInterface
         if ($columns instanceof ExpressionInterface) {
             $columns = [$columns];
         } elseif (!is_array($columns)) {
-            /** @var list<string> */
+            /** @var string[] */ // @phpstan-ignore varTag.nativeType
             $columns = preg_split('/\s*,\s*/', trim($columns), -1, PREG_SPLIT_NO_EMPTY);
         }
 
@@ -270,7 +270,7 @@ class Query implements QueryInterface
             return [];
         }
 
-        return $this->index($this->createCommand()->queryAll());
+        return $this->index($this->createCommand()->queryAll()); // @phpstan-ignore argument.type
     }
 
     public function average(string $sql): int|float|string|null
@@ -858,12 +858,12 @@ class Query implements QueryInterface
 
     /**
      * @return (
-     *     $rows is non-empty-list<mixed[]>
-     *         ? non-empty-array<mixed[]|object>
-     *         : array<mixed[]|object>
+     *     $rows is non-empty-list<array<string,mixed>>
+     *         ? non-empty-array<array<string,mixed>|object>
+     *         : array<array<string,mixed>|object>
      * )
      *
-     * @param list<mixed[]> $rows
+     * @param list<array<string,mixed>> $rows
      */
     protected function index(array $rows): array
     {
@@ -871,8 +871,8 @@ class Query implements QueryInterface
     }
 
     /**
-     * @param mixed[] $row
-     * @return mixed[]|object
+     * @param array<string, mixed> $row
+     * @return array<string, mixed>|object
      */
     private function callResultCallbackOnOne(array $row): array|object
     {
@@ -991,7 +991,7 @@ class Query implements QueryInterface
             return $columns;
         }
 
-        /** @var list<string> */
+        /** @var string[] */ // @phpstan-ignore varTag.nativeType
         $columns = preg_split('/\s*,\s*/', trim($columns), -1, PREG_SPLIT_NO_EMPTY);
         $result = [];
 

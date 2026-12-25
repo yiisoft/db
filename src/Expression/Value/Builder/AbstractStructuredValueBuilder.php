@@ -21,7 +21,6 @@ use function is_string;
  * Abstract expression builder for {@see StructuredValue}.
  *
  * @implements ExpressionBuilderInterface<StructuredValue>
- * @phpstan-import-type ParamsType from \Yiisoft\Db\Connection\ConnectionInterface
  */
 abstract class AbstractStructuredValueBuilder implements ExpressionBuilderInterface
 {
@@ -31,7 +30,7 @@ abstract class AbstractStructuredValueBuilder implements ExpressionBuilderInterf
      * The method builds the raw SQL from the `$expression` that won't be additionally escaped or quoted.
      *
      * @param StructuredValue $expression The expression to build.
-     * @param ParamsType $params The binding parameters.
+     * @param mixed[] $params The binding parameters.
      *
      * @return string The raw SQL that won't be additionally escaped or quoted.
      */
@@ -63,7 +62,7 @@ abstract class AbstractStructuredValueBuilder implements ExpressionBuilderInterf
      *
      * @param string $value The valid SQL string representation of the structured value.
      * @param StructuredValue $expression The structured expression.
-     * @param ParamsType $params The binding parameters.
+     * @param mixed[] $params The binding parameters.
      *
      * @return string The SQL expression representing the structured value.
      */
@@ -78,7 +77,7 @@ abstract class AbstractStructuredValueBuilder implements ExpressionBuilderInterf
      *
      * @param QueryInterface $query The sub-query object.
      * @param StructuredValue $expression The structured expression.
-     * @param ParamsType $params The binding parameters.
+     * @param mixed[] $params The binding parameters.
      *
      * @return string The sub-query SQL expression representing a structured value.
      */
@@ -93,7 +92,7 @@ abstract class AbstractStructuredValueBuilder implements ExpressionBuilderInterf
      *
      * @param mixed[]|object $value The structured value.
      * @param StructuredValue $expression The structured expression.
-     * @param ParamsType $params The binding parameters.
+     * @param mixed[] $params The binding parameters.
      *
      * @return string The SQL expression representing the structured value.
      */

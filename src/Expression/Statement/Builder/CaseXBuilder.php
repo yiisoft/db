@@ -17,7 +17,6 @@ use function is_array;
  * Builds expressions for {@see CaseX}.
  *
  * @implements ExpressionBuilderInterface<CaseX>
- * @phpstan-import-type ParamsType from \Yiisoft\Db\Connection\ConnectionInterface
  */
 class CaseXBuilder implements ExpressionBuilderInterface
 {
@@ -27,7 +26,7 @@ class CaseXBuilder implements ExpressionBuilderInterface
      * Builds an SQL `CASE` expression from the given {@see CaseX} object.
      *
      * @param CaseX $expression The `CASE` expression to build.
-     * @param ParamsType $params The parameters to be bound to the query.
+     * @param mixed[] $params The parameters to be bound to the query.
      *
      * @return string SQL `CASE` expression.
      */
@@ -55,7 +54,7 @@ class CaseXBuilder implements ExpressionBuilderInterface
      * Builds the case value part of the CASE expression based on their type.
      *
      * @return string The SQL condition string.
-     * @param ParamsType $params The binding parameters.
+     * @param mixed[] $params The binding parameters.
      */
     protected function buildCaseValue(mixed $value, array &$params): string
     {
@@ -63,7 +62,7 @@ class CaseXBuilder implements ExpressionBuilderInterface
          * @var string
          */
         return match (gettype($value)) {
-            GettypeResult::ARRAY => $this->queryBuilder->buildCondition($value, $params),
+            GettypeResult::ARRAY => $this->queryBuilder->buildCondition($value, $params), // @phpstan-ignore argument.type
             GettypeResult::STRING => $this->queryBuilder->getQuoter()->quoteColumnName($value),
             default => $this->queryBuilder->buildValue($value, $params),
         };
@@ -73,12 +72,12 @@ class CaseXBuilder implements ExpressionBuilderInterface
      * Builds the condition part of the CASE expression based on their type.
      *
      * @return string The SQL condition string.
-     * @param ParamsType $params The binding parameters.
+     * @param mixed[] $params The binding parameters.
      */
     protected function buildCondition(mixed $condition, array &$params): string
     {
         if (is_array($condition)) {
-            return $this->queryBuilder->buildCondition($condition, $params);
+            return $this->queryBuilder->buildCondition($condition, $params); // @phpstan-ignore argument.type
         }
 
         return $this->queryBuilder->buildValue($condition, $params);

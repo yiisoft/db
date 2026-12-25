@@ -166,13 +166,13 @@ final class DbArrayHelper
      * ]
      * ```
      *
-     * @param array<mixed[]> $rows The array of rows that needs to be indexed.
+     * @param array<array<string, mixed>> $rows The array of rows that needs to be indexed.
      * @param IndexBy|null $indexBy The column name or anonymous function which result will be used to index the
      * array.
      * @param ResultCallback|null $resultCallback The callback function that will be called with the result array. This can be
      * used to modify the result before returning it.
      *
-     * @return array<mixed[]|object> The indexed array.
+     * @return array<array<string, mixed>|object> The indexed array.
      */
     public static function index(
         array $rows,

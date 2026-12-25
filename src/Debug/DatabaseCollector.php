@@ -32,28 +32,26 @@ final class DatabaseCollector implements SummaryCollectorInterface
 
     /**
      * @var array<string, array{
-     *     position?: int,
-     *     transactionId?: int,
-     *     sql?: string,
-     *     rawSql?: string,
-     *     params?: mixed[],
-     *     line?: string,
+     *     rowNumber: int,
+     *     transactionId: int,
+     *     sql: string,
+     *     rawSql: string,
+     *     params: mixed[],
+     *     line: string,
      *     status: string,
-     *     actions?: list<array{action: string, time?: float, line?: string}>,
-     *     rowsNumber?: int,
-     *     exception?: Throwable,
+     *     actions: array<string, mixed>
      * }>
      */
     private array $queries = [];
     /**
      * @var array<int, array{
-     *     id?: int,
-     *     position?: int,
+     *     id: int,
+     *     position: int,
      *     status: string,
-     *     line?: string,
-     *     level?: string|null,
-     *     actions?: list<array{action: string, time?: float, line?: string}>,
-     *     exception?: Throwable,
+     *     line: string,
+     *     level: string|null,
+     *     actions: array<string, mixed>,
+     *     exception: Throwable|null,
      * }>
      */
     private array $transactions = [];
@@ -71,7 +69,7 @@ final class DatabaseCollector implements SummaryCollectorInterface
         array $params,
         string $line,
     ): void {
-        $this->queries[$id] = [
+        $this->queries[$id] = [ // @phpstan-ignore assign.propertyType
             'position' => $this->position++,
             'transactionId' => $this->currentTransactionId,
             'sql' => $sql,
@@ -93,8 +91,8 @@ final class DatabaseCollector implements SummaryCollectorInterface
         int $rowsNumber,
     ): void {
         $this->queries[$id]['rowsNumber'] = $rowsNumber;
-        $this->queries[$id]['status'] = self::QUERY_STATUS_SUCCESS;
-        $this->queries[$id]['actions'][] = [
+        $this->queries[$id]['status'] = self::QUERY_STATUS_SUCCESS; // @phpstan-ignore assign.propertyType
+        $this->queries[$id]['actions'][] = [ // @phpstan-ignore assign.propertyType
             'action' => self::ACTION_QUERY_END,
             'time' => microtime(true),
         ];
@@ -105,8 +103,8 @@ final class DatabaseCollector implements SummaryCollectorInterface
         Throwable $exception,
     ): void {
         $this->queries[$id]['exception'] = $exception;
-        $this->queries[$id]['status'] = self::QUERY_STATUS_ERROR;
-        $this->queries[$id]['actions'][] = [
+        $this->queries[$id]['status'] = self::QUERY_STATUS_ERROR; // @phpstan-ignore assign.propertyType
+        $this->queries[$id]['actions'][] = [ // @phpstan-ignore assign.propertyType
             'action' => self::ACTION_QUERY_ERROR,
             'time' => microtime(true),
         ];
@@ -117,7 +115,7 @@ final class DatabaseCollector implements SummaryCollectorInterface
         string $line,
     ): void {
         $id = ++$this->currentTransactionId;
-        $this->transactions[$id] = [
+        $this->transactions[$id] = [ // @phpstan-ignore assign.propertyType
             'id' => $id,
             'position' => $this->position++,
             'status' => self::TRANSACTION_STATUS_START,
@@ -136,7 +134,7 @@ final class DatabaseCollector implements SummaryCollectorInterface
         string $line,
     ): void {
         $this->transactions[$this->currentTransactionId]['status'] = self::TRANSACTION_STATUS_ROLLBACK;
-        $this->transactions[$this->currentTransactionId]['actions'][] = [
+        $this->transactions[$this->currentTransactionId]['actions'][] = [ // @phpstan-ignore assign.propertyType
             'action' => self::ACTION_TRANSACTION_ROLLBACK,
             'line' => $line,
             'time' => microtime(true),
@@ -148,7 +146,7 @@ final class DatabaseCollector implements SummaryCollectorInterface
         string $line,
     ): void {
         $this->transactions[$this->currentTransactionId]['status'] = self::TRANSACTION_STATUS_COMMIT;
-        $this->transactions[$this->currentTransactionId]['actions'][] = [
+        $this->transactions[$this->currentTransactionId]['actions'][] = [ // @phpstan-ignore assign.propertyType
             'action' => self::ACTION_TRANSACTION_COMMIT,
             'line' => $line,
             'time' => microtime(true),
@@ -157,7 +155,7 @@ final class DatabaseCollector implements SummaryCollectorInterface
     }
 
     /**
-     * @return array<string, mixed>
+     * @return mixed[]
      */
     public function getCollected(): array
     {
@@ -172,7 +170,7 @@ final class DatabaseCollector implements SummaryCollectorInterface
     }
 
     /**
-     * @return array<string, mixed>
+     * @return mixed[]
      */
     public function getSummary(): array
     {

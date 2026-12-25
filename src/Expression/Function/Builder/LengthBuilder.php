@@ -15,7 +15,6 @@ use function is_string;
  * Builds SQL `LENGTH()` function expressions for {@see Length} objects.
  *
  * @implements ExpressionBuilderInterface<Length>
- * @phpstan-import-type ParamsType from \Yiisoft\Db\Connection\ConnectionInterface
  */
 final class LengthBuilder implements ExpressionBuilderInterface
 {
@@ -25,7 +24,7 @@ final class LengthBuilder implements ExpressionBuilderInterface
      * Builds a SQL `LENGTH()` function expression from the given {@see Length} object.
      *
      * @param Length $expression The expression to build.
-     * @param ParamsType $params The parameters to be bound to the query.
+     * @param mixed[] $params The parameters to be bound to the query.
      *
      * @return string The SQL `LENGTH()` function expression.
      */
@@ -36,7 +35,7 @@ final class LengthBuilder implements ExpressionBuilderInterface
 
     /**
      * Builds an operand expression.
-     * @param ParamsType $params The binding parameters.
+     * @param mixed[] $params The binding parameters.
      */
     private function buildOperand(mixed $operand, array &$params): string
     {

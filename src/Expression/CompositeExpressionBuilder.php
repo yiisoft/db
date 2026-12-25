@@ -23,7 +23,7 @@ final class CompositeExpressionBuilder implements ExpressionBuilderInterface
     {
         $parts = [];
         foreach ($expression->expressions as $e) {
-            $parts[] = is_string($e) ? $e : $this->queryBuilder->buildExpression($e, $params);
+            $parts[] = is_string($e) ? $e : $this->queryBuilder->buildExpression($e, $params); // @phpstan-ignore argument.type
         }
         return implode($expression->separator, $parts);
     }

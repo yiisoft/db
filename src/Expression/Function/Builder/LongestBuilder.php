@@ -19,7 +19,6 @@ use Yiisoft\Db\Expression\Function\MultiOperandFunction;
  * ```
  *
  * @extends MultiOperandFunctionBuilder<Longest>
- * @phpstan-import-type ParamsType from \Yiisoft\Db\Connection\ConnectionInterface
  */
 final class LongestBuilder extends MultiOperandFunctionBuilder
 {
@@ -27,7 +26,7 @@ final class LongestBuilder extends MultiOperandFunctionBuilder
      * Builds a SQL expression to represent the function which returns the longest string.
      *
      * @param Longest $expression The expression to build.
-     * @param ParamsType $params The parameters to bind.
+     * @param mixed[] $params The parameters to bind.
      *
      * @return string The SQL expression.
      */

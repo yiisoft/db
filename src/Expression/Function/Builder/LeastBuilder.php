@@ -13,7 +13,6 @@ use function implode;
  * Builds SQL `LEAST()` function expressions for {@see Least} objects.
  *
  * @extends MultiOperandFunctionBuilder<Least>
- * @phpstan-import-type ParamsType from \Yiisoft\Db\Connection\ConnectionInterface
  */
 final class LeastBuilder extends MultiOperandFunctionBuilder
 {
@@ -21,7 +20,7 @@ final class LeastBuilder extends MultiOperandFunctionBuilder
      * Builds a SQL `LEAST()` function expression from the given {@see Least} object.
      *
      * @param Least $expression The expression to build.
-     * @param ParamsType $params The parameters to bind.
+     * @param mixed[] $params The parameters to bind.
      *
      * @return string The SQL `LEAST()` function expression.
      */

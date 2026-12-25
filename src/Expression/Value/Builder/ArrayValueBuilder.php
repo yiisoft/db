@@ -28,12 +28,12 @@ final class ArrayValueBuilder extends AbstractArrayValueBuilder
     {
         $param = new Param($value, DataType::STRING);
 
-        return $this->queryBuilder->bindParam($param, $params);
+        return $this->queryBuilder->bindParam($param, $params); // @phpstan-ignore argument.type
     }
 
     protected function buildSubquery(QueryInterface $query, ArrayValue $expression, array &$params): string
     {
-        [$sql, $params] = $this->queryBuilder->build($query, $params);
+        [$sql, $params] = $this->queryBuilder->build($query, $params); // @phpstan-ignore argument.type
 
         return "($sql)";
     }

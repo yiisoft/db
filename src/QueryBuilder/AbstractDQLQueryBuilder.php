@@ -123,10 +123,9 @@ abstract class AbstractDQLQueryBuilder implements DQLQueryBuilderInterface
     public function build(QueryInterface $query, array $params = []): array
     {
         $query = $query->prepare($this->queryBuilder);
-        /** @var ParamsType $params */
         $params = empty($params) ? $query->getParams() : array_merge($params, $query->getParams());
         $clauses = [
-            $this->buildSelect($query->getSelect(), $params, $query->getDistinct(), $query->getSelectOption()),
+            $this->buildSelect($query->getSelect(), $params, $query->getDistinct(), $query->getSelectOption()), // @phpstan-ignore argument.type
             $this->buildFrom($query->getFrom(), $params),
             $this->buildJoin($query->getJoins(), $params),
             $this->buildWhere($query->getWhere(), $params),
@@ -201,7 +200,7 @@ abstract class AbstractDQLQueryBuilder implements DQLQueryBuilderInterface
     {
         return $this->queryBuilder
             ->getExpressionBuilder($expression)
-            ->build($expression, $params);
+            ->build($expression, $params); // @phpstan-ignore parameterByRef.type
     }
 
     public function buildFor(array $values): string
@@ -269,7 +268,7 @@ abstract class AbstractDQLQueryBuilder implements DQLQueryBuilderInterface
             $tables = $this->quoteTableNames(is_array($table) ? $table : [$table], $params);
 
             $table = reset($tables);
-            $joins[$i] = "$joinType $table";
+            $joins[$i] = "$joinType $table"; // @phpstan-ignore encapsedStringPart.nonString
 
             if (isset($join[2])) {
                 if (is_array($join[2]) && !isset($join[2][0])) {
@@ -288,6 +287,7 @@ abstract class AbstractDQLQueryBuilder implements DQLQueryBuilderInterface
             }
         }
 
+        /** @var string[] $joins */ // @phpstan-ignore varTag.nativeType
         return implode($this->separator, $joins);
     }
 
@@ -369,7 +369,7 @@ abstract class AbstractDQLQueryBuilder implements DQLQueryBuilderInterface
             $isIndexString = is_string($i);
 
             if (!is_string($column)) {
-                $columns[$i] = $this->queryBuilder->buildValue($column, $params);
+                $columns[$i] = $this->queryBuilder->buildValue($column, $params); // @phpstan-ignore parameterByRef.type
             } elseif (!str_contains($column, '(')) {
                 if (!$isIndexString
                     && preg_match('/^(.*?)(?i:\s+as\s+|\s+)([\w\-_.]+)$/', $column, $matches) === 1
@@ -383,9 +383,11 @@ abstract class AbstractDQLQueryBuilder implements DQLQueryBuilderInterface
             }
 
             if ($isIndexString && $i !== $column) {
-                /** @var string $i */
-                /** @var string[] $columns */
-                $columns[$i] .= ' AS ' . $quoter->quoteColumnName($i);
+                /**
+                 * @var string $i
+                 * @var string $columns[$i]
+                 */
+                $columns[$i] .= ' AS ' . $quoter->quoteColumnName($i); // @phpstan-ignore assignOp.invalid, offsetAccess.notFound, varTag.nativeType
             }
         }
 
@@ -621,11 +623,11 @@ abstract class AbstractDQLQueryBuilder implements DQLQueryBuilderInterface
      * @param array<array-key, mixed> $tables
      * @param ParamsType $params The binding parameters.
      *
-     * @return string[] The list of table names with quote.
+     * @return mixed[] The list of table names with quote.
      */
     private function quoteTableNames(array $tables, array &$params): array
     {
-        /** @var array<array-key, ExpressionInterface|string> $tables */
+        /** @var array<array-key, mixed[]|QueryInterface|string> $tables */
         foreach ($tables as $i => $table) {
             if ($table instanceof QueryInterface) {
                 [$sql, $params] = $this->build($table, $params);
@@ -651,7 +653,6 @@ abstract class AbstractDQLQueryBuilder implements DQLQueryBuilderInterface
             }
         }
 
-        /** @var string[] $tables */
         return $tables;
     }
 

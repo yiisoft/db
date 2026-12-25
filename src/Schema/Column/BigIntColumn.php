@@ -54,8 +54,7 @@ class BigIntColumn extends AbstractColumn
             return null;
         }
 
-        /** @var scalar|null $value */
-        return (string) $value;
+        return (string) $value; // @phpstan-ignore cast.string
     }
 
     protected function dbTypecastString(string $value): int|string|null

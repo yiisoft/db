@@ -930,7 +930,7 @@ interface CommandInterface
      * @throws JsonException
      * @throws NotSupportedException
      *
-     * @return array<string, mixed>
+     * @return mixed[]
      *
      * @see upsertReturning()
      */

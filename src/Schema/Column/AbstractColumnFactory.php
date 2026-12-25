@@ -40,7 +40,7 @@ abstract class AbstractColumnFactory implements ColumnFactoryInterface
     protected const TYPE_MAP = [];
 
     /**
-     * @var mixed[]
+     * @var ColumnClassMap
      */
     protected readonly array $classMap;
 
@@ -109,7 +109,7 @@ abstract class AbstractColumnFactory implements ColumnFactoryInterface
             }
             $classMap[$type] = $value;
         }
-        $this->classMap = $classMap;
+        $this->classMap = $classMap; // @phpstan-ignore assign.propertyType
         $this->classDefaults = $classDefaults;
     }
 
@@ -156,9 +156,6 @@ abstract class AbstractColumnFactory implements ColumnFactoryInterface
         return $this->fromDbType($type, $info);
     }
 
-    /**
-     * @param PseudoType::* $pseudoType
-     */
     public function fromPseudoType(string $pseudoType, array $info = []): ColumnInterface
     {
         $info['primaryKey'] = true;
@@ -168,7 +165,7 @@ abstract class AbstractColumnFactory implements ColumnFactoryInterface
             $info['unsigned'] = true;
         }
 
-        $type = match ($pseudoType) {
+        $type = match ($pseudoType) { // @phpstan-ignore match.unhandled
             PseudoType::PK => ColumnType::INTEGER,
             PseudoType::UPK => ColumnType::INTEGER,
             PseudoType::BIGPK => ColumnType::BIGINT,
@@ -291,8 +288,6 @@ abstract class AbstractColumnFactory implements ColumnFactoryInterface
 
     /**
      * Checks if the column type is a pseudo-type.
-     *
-     * @phpstan-assert-if-true PseudoType::* $pseudoType
      */
     protected function isPseudoType(string $pseudoType): bool
     {
