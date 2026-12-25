@@ -90,7 +90,7 @@ final class DbArrayHelper
      * ]
      * ```
      *
-     * @param list<array<string, scalar|null>> $rows The array of rows that needs to be arranged.
+     * @param list<array<string, mixed>> $rows The array of rows that needs to be arranged.
      * @param string[] $arrangeBy The array of keys that will be used to arrange the input array by one or more keys.
      * @param IndexBy|null $indexBy The column name or anonymous function which result will be used to index the
      * array.
@@ -119,7 +119,7 @@ final class DbArrayHelper
             $lastArray = &$arranged;
 
             foreach ($arrangeBy as $group) {
-                $value = (string) $element[$group];
+                $value = (string) $element[$group]; // @phpstan-ignore cast.string
 
                 /** @var mixed[] $lastArray */
                 $lastArray[$value] ??= [];
