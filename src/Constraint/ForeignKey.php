@@ -22,11 +22,8 @@ final class ForeignKey
      * @param string $foreignSchemaName The referenced schema name.
      * @param string $foreignTableName The referenced table name.
      * @param string[] $foreignColumnNames The list of referenced table column names.
-     * @param string|null $onDelete The referential action if rows in a referenced table are to be deleted.
-     * @param string|null $onUpdate The referential action if rows in a referenced table are to be updated.
-     *
-     * @psalm-param ReferentialAction::*|null $onDelete
-     * @psalm-param ReferentialAction::*|null $onUpdate
+     * @param ReferentialAction::*|null $onDelete The referential action if rows in a referenced table are to be deleted.
+     * @param ReferentialAction::*|null $onUpdate The referential action if rows in a referenced table are to be updated.
      */
     public function __construct(
         public readonly string $name = '',

@@ -12,7 +12,7 @@ final class AnyCaseValue extends CompareValue
     public string|array $value = '';
 
     /**
-     * @psalm-param string|string[] $value
+     * @param string|string[] $value
      */
     public function __construct(string|array $value)
     {

@@ -36,6 +36,7 @@ final class SchemaCache
     private readonly CacheInterface $psrCache;
     private int|DateInterval|null $duration = 3600;
     private bool $enabled = true;
+    /** @var string[] */
     private array $exclude = [];
 
     /**
@@ -175,7 +176,7 @@ final class SchemaCache
      *
      * Defaults to an empty array. The table names may contain schema prefix, if any. Don't quote the table names.
      *
-     * @param array $value The table names.
+     * @param string[] $value The table names.
      *
      * @see setEnabled()
      */

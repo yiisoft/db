@@ -59,7 +59,7 @@ use function get_object_vars;
  * END
  * ```
  */
-final class CaseX implements ExpressionInterface
+final class CaseX implements ExpressionInterface // @phpstan-ignore property.uninitializedReadonly, property.uninitializedReadonly
 {
     /**
      * @var WhenThen[] List of `WHEN-THEN` conditions and their corresponding results in the `CASE` expression.
@@ -68,10 +68,8 @@ final class CaseX implements ExpressionInterface
     /**
      * @var mixed The result to return if no conditions match in the CASE expression.
      * If not set, the `CASE` expression will not have an `ELSE` clause.
-     *
-     * @psalm-suppress PropertyNotSetInConstructor
      */
-    public readonly mixed $else;
+    public readonly mixed $else; // @phpstan-ignore property.uninitializedReadonly
 
     /**
      * @param mixed $value Comparison condition in the `CASE` expression:
@@ -98,7 +96,7 @@ final class CaseX implements ExpressionInterface
             } elseif ($this->hasElse()) {
                 throw new InvalidArgumentException('`CASE` expression can have only one `ELSE` value.');
             } else {
-                $this->else = $arg;
+                $this->else = $arg; // @phpstan-ignore assign.readOnlyProperty
             }
         }
 
@@ -111,8 +109,6 @@ final class CaseX implements ExpressionInterface
 
     /**
      * Returns `true` if the `CASE` expression has an `ELSE` clause, `false` otherwise.
-     *
-     * @psalm-mutation-free
      */
     public function hasElse(): bool
     {

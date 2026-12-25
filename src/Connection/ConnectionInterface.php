@@ -30,8 +30,8 @@ use Yiisoft\Db\Transaction\TransactionInterface;
  * It allows you to access and manipulate databases in a database-agnostic way, so you can write code that works with
  * different database systems without having to worry about the specific details of each one.
  *
- * @psalm-type ParamsType = array<non-empty-string, mixed>|list<mixed>
- * @psalm-import-type SelectValue from QueryPartsInterface
+ * @phpstan-type ParamsType = array<non-empty-string, mixed>|list<mixed>
+ * @phpstan-import-type SelectValue from QueryPartsInterface
  */
 interface ConnectionInterface
 {
@@ -64,14 +64,12 @@ interface ConnectionInterface
      * Creates a command for execution.
      *
      * @param string|null $sql The SQL statement to execute.
-     * @param array $params The parameters to bind to the SQL statement.
+     * @param ParamsType $params The parameters to bind to the SQL statement.
      *
      * @throws Exception
      * @throws InvalidConfigException
      *
      * @return CommandInterface The database command.
-     *
-     * @psalm-param ParamsType $params
      */
     public function createCommand(?string $sql = null, array $params = []): CommandInterface;
 
@@ -99,7 +97,7 @@ interface ConnectionInterface
     /**
      * Returns the column builder class name for the current DB connection.
      *
-     * @psalm-return class-string<ColumnBuilder>
+     * @return class-string<ColumnBuilder>
      */
     public function getColumnBuilderClass(): string;
 
@@ -226,7 +224,7 @@ interface ConnectionInterface
     /**
      * Creates a new {@see Query} instance with the specified columns to be selected.
      *
-     * @param array|ExpressionInterface|scalar $columns The columns to be selected.
+     * @param SelectValue|scalar|ExpressionInterface $columns The columns to be selected.
      * Columns can be specified in either a string (for example `id, name`) or an array (such as `['id', 'name']`).
      * Columns can be prefixed with table names (such as `user.id`) and/or contain column aliases
      * (for example `user.id AS user_id`).
@@ -239,8 +237,6 @@ interface ConnectionInterface
      * doesn't need alias, don't use a string key).
      * @param string|null $option More option that should be appended to the 'SELECT' keyword. For example, in MySQL,
      * the option 'SQL_CALC_FOUND_ROWS' can be used.
-     *
-     * @psalm-param SelectValue|scalar|ExpressionInterface $columns
      */
     public function select(
         array|bool|float|int|string|ExpressionInterface $columns = [],
@@ -260,17 +256,15 @@ interface ConnectionInterface
     /**
      * Executes callback provided in a transaction.
      *
-     * @param Closure $closure A valid PHP callback that performs the job. Accepts connection instance as parameter.
+     * @param Closure(ConnectionInterface): Result $closure A valid PHP callback that performs the job. Accepts connection instance as parameter.
      * @param string|null $isolationLevel The isolation level to use for this transaction.
      * {@see TransactionInterface::begin()} for details.
      *
      * @throws Throwable If there is any exception during query. In this case, the transaction will be rolled back.
      *
-     * @return mixed Result of callback function.
+     * @return Result Result of callback function.
      *
-     * @psalm-template Result
-     * @psalm-param Closure(ConnectionInterface): Result $closure
-     * @psalm-return Result
+     * @template Result
      */
     public function transaction(Closure $closure, ?string $isolationLevel = null): mixed;
 }

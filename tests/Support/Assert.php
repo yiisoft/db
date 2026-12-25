@@ -26,9 +26,6 @@ use function count;
 
 use const SORT_STRING;
 
-/**
- * @psalm-suppress PropertyNotSetInConstructor
- */
 final class Assert extends TestCase
 {
     /**

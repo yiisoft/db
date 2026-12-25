@@ -59,16 +59,14 @@ interface SchemaInterface extends ConstraintSchemaInterface
      *
      * @param mixed $data The data to find a type for.
      *
-     * @return int The type.
-     *
-     * @psalm-return DataType::*
+     * @return DataType::* The type.
      */
     public function getDataType(mixed $data): int;
 
     /**
      * Returns the column instance for the column metadata received from the query result.
      *
-     * @param array $metadata The column metadata from the query result.
+     * @param mixed[] $metadata The column metadata from the query result.
      */
     public function getResultColumn(array $metadata): ?ColumnInterface;
 
@@ -114,9 +112,7 @@ interface SchemaInterface extends ConstraintSchemaInterface
      * @param bool $refresh Whether to fetch the latest available table schemas. If this is `false`, cached data may be
      * returned if available.
      *
-     * @return TableSchemaInterface[] The metadata for all tables in the database, indexed by table name.
-     *
-     * @psalm-return array<string, TableSchemaInterface>
+     * @return array<string, TableSchemaInterface> The metadata for all tables in the database, indexed by table name.
      */
     public function getTableSchemas(string $schema = '', bool $refresh = false): array;
 

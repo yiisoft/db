@@ -28,7 +28,6 @@ class BigIntColumn extends AbstractColumn
     {
         /**
          * @var ExpressionInterface|int|string|null
-         * @psalm-suppress MixedArgument
          */
         return match (gettype($value)) {
             GettypeResult::STRING => $this->dbTypecastString($value),
@@ -55,7 +54,7 @@ class BigIntColumn extends AbstractColumn
             return null;
         }
 
-        return (string) $value;
+        return (string) $value; // @phpstan-ignore cast.string
     }
 
     protected function dbTypecastString(string $value): int|string|null

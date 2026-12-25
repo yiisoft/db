@@ -68,7 +68,7 @@ RUN docker-php-ext-install \
     pcntl \
     bcmath \
     intl \
-    # For Psalm, to make use of JIT for a 20%+ performance boost.
+    # For PHPStan, to make use of JIT for a 20%+ performance boost.
     opcache
 
 RUN pecl install sqlsrv

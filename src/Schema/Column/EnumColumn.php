@@ -12,14 +12,12 @@ final class EnumColumn extends StringColumn
     protected const DEFAULT_TYPE = ColumnType::ENUM;
 
     /**
-     * @var string[]|null $values The list of possible values for an ENUM column.
-     * @psalm-var non-empty-list<string>|null
+     * @var non-empty-list<string>|null $values The list of possible values for an ENUM column.
      */
     protected ?array $values = null;
 
     /**
-     * @param string[] $values The list of possible values for the `ENUM` column.
-     * @psalm-param non-empty-list<string> $values
+     * @param non-empty-list<string> $values The list of possible values for the `ENUM` column.
      */
     public function values(array $values): static
     {
@@ -28,8 +26,7 @@ final class EnumColumn extends StringColumn
     }
 
     /**
-     * @return string[] The enum values of the column.
-     * @psalm-return non-empty-list<string>
+     * @return non-empty-list<string> The enum values of the column.
      *
      * @see values()
      */

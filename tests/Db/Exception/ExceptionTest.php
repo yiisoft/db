@@ -9,8 +9,6 @@ use Yiisoft\Db\Exception\Exception;
 
 /**
  * @group db
- *
- * @psalm-suppress PropertyNotSetInConstructor
  */
 final class ExceptionTest extends TestCase
 {

@@ -2,6 +2,7 @@
 
 ## 2.1.1 under development
 
+- Chg #1213: Replace Psalm with PHPStan (@vjik)
 - Bug #1210: Replace every occurrence of named placeholders in `AbstractCommand::getRawSql()` and
   `AbstractQueryBuilder::replacePlaceholders()`, including SQL with unterminated trailing comments (@samdark)
 

@@ -13,11 +13,15 @@ interface LazyArrayInterface
      * The raw value that can be represented as:
      * - a string retrieved value from the database that can be parsed into an array;
      * - an array of values if the value is already parsed.
+     *
+     * @return mixed[]|string
      */
     public function getRawValue(): array|string;
 
     /**
      * Returns parsed and typecasted value.
+     *
+     * @return mixed[]
      */
     public function getValue(): array;
 }

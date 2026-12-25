@@ -21,7 +21,6 @@ class PdoServerInfo implements ServerInfoInterface
 
     public function getVersion(): string
     {
-        /** @psalm-suppress PossiblyInvalidCast Psalm types PDO::getAttribute() as possibly returning an array. */
-        return $this->version ??= (string) $this->db->getActivePdo()->getAttribute(PDO::ATTR_SERVER_VERSION);
+        return $this->version ??= (string) $this->db->getActivePdo()->getAttribute(PDO::ATTR_SERVER_VERSION); // @phpstan-ignore cast.string
     }
 }

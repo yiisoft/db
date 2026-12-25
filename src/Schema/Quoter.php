@@ -37,9 +37,9 @@ use function substr;
 class Quoter implements QuoterInterface, IdentifierQuoterInterface
 {
     public function __construct(
-        /** @psalm-var string[]|string */
+        /** @var string[]|string */
         private readonly array|string $columnQuoteCharacter,
-        /** @psalm-var string[]|string */
+        /** @var string[]|string */
         private readonly array|string $tableQuoteCharacter,
         private string $tablePrefix = '',
     ) {}
@@ -51,7 +51,7 @@ class Quoter implements QuoterInterface, IdentifierQuoterInterface
         ~^\s*((?:['"`\[]|{{).*?(?:['"`\]]|}})|\(.*?\)|.*?)(?:\s+(?:as\s+)?((?:['"`\[]|{{).*?(?:['"`\]]|}})|.*?))?\s*$~iux
         PATTERN;
 
-        /** @psalm-var array<array-key, ExpressionInterface|string> $tableNames */
+        /** @var array<array-key, ExpressionInterface|string> $tableNames */
         foreach ($tableNames as $alias => $tableName) {
             if (is_string($tableName) && !is_string($alias)) {
                 if (preg_match($pattern, $tableName, $matches)) {
@@ -95,7 +95,7 @@ class Quoter implements QuoterInterface, IdentifierQuoterInterface
         return $name;
     }
 
-    /** @psalm-return array{schemaName?: string, name: string} */
+    /** @return array{schemaName?: string, name: string} */
     public function getTableNameParts(string $name): array
     {
         $parts = array_reverse(array_slice(explode('.', $name), -2, 2));

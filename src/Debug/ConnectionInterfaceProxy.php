@@ -25,11 +25,9 @@ final class ConnectionInterfaceProxy implements ConnectionInterface
         private DatabaseCollector $collector,
     ) {}
 
-    /**
-     * @psalm-suppress PossiblyUndefinedArrayOffset
-     */
     public function beginTransaction(?string $isolationLevel = null): TransactionInterface
     {
+        /** @var array{function: string, file: string, line: int} $callStack */
         [$callStack] = debug_backtrace();
 
         $result = $this->connection->beginTransaction($isolationLevel);
@@ -164,11 +162,11 @@ final class ConnectionInterfaceProxy implements ConnectionInterface
     }
 
     /**
-     * @psalm-param Closure(self): mixed $closure
-     * @psalm-suppress PossiblyUndefinedArrayOffset
+     * @param Closure(self): mixed $closure
      */
     public function transaction(Closure $closure, ?string $isolationLevel = null): mixed
     {
+        /** @var array{function: string, file: string, line: int} $callStack */
         [$callStack] = debug_backtrace();
 
         $this->collector->collectTransactionStart($isolationLevel, $callStack['file'] . ':' . $callStack['line']);

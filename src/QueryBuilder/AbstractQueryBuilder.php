@@ -50,8 +50,8 @@ use function substr_replace;
  * AbstractQueryBuilder is also used by {@see CommandInterface} to build SQL statements such as {@see insert()},
  * {@see update()}, {@see delete()} and {@see createTable()}.
  *
- * @psalm-import-type ParamsType from ConnectionInterface
- * @psalm-import-type BatchValues from DMLQueryBuilderInterface
+ * @phpstan-import-type ParamsType from ConnectionInterface
+ * @phpstan-import-type BatchValues from DMLQueryBuilderInterface
  */
 abstract class AbstractQueryBuilder implements QueryBuilderInterface
 {
@@ -70,7 +70,7 @@ abstract class AbstractQueryBuilder implements QueryBuilderInterface
     protected const TRUE_VALUE = 'TRUE';
 
     /**
-     * @psalm-var string[] The abstract column types mapped to physical column types.
+     * @var string[] The abstract column types mapped to physical column types.
      *
      * This is mainly used to support creating/modifying tables using DB-independent data type specifications. Child
      * classes should override this property to declare supported type mappings.
@@ -255,7 +255,6 @@ abstract class AbstractQueryBuilder implements QueryBuilderInterface
 
     public function buildValue(mixed $value, array &$params): string
     {
-        /** @psalm-suppress MixedArgument */
         return match (gettype($value)) {
             GettypeResult::ARRAY => $this->buildExpression(
                 array_is_list($value) ? new ArrayValue($value) : new JsonValue($value),
@@ -432,10 +431,10 @@ abstract class AbstractQueryBuilder implements QueryBuilderInterface
     {
         return match ($param->type) {
             DataType::BOOLEAN => $param->value ? static::TRUE_VALUE : static::FALSE_VALUE,
-            DataType::INTEGER => (string) (int) $param->value,
+            DataType::INTEGER => (string) (int) $param->value, // @phpstan-ignore cast.int
             DataType::LOB => is_resource($value = $param->value)
                 ? $this->prepareResource($value)
-                : $this->prepareBinary((string) $value),
+                : $this->prepareBinary((string) $value), // @phpstan-ignore cast.string
             DataType::NULL => 'NULL',
             default => $this->prepareValue($param->value),
         };
@@ -445,7 +444,6 @@ abstract class AbstractQueryBuilder implements QueryBuilderInterface
     {
         $params = [];
 
-        /** @psalm-suppress MixedArgument */
         return match (gettype($value)) {
             GettypeResult::ARRAY => $this->replacePlaceholders(
                 $this->buildExpression(
@@ -480,11 +478,11 @@ abstract class AbstractQueryBuilder implements QueryBuilderInterface
                     $this->buildExpression(new JsonValue($value), $params),
                     array_map($this->prepareValue(...), $params),
                 ),
-                default => $this->db->getQuoter()->quoteValue((string) $value),
+                default => $this->db->getQuoter()->quoteValue((string) $value), // @phpstan-ignore cast.string, argument.type
             },
             GettypeResult::RESOURCE => $this->prepareResource($value),
             GettypeResult::RESOURCE_CLOSED => throw new InvalidArgumentException('Resource is closed.'),
-            default => $this->db->getQuoter()->quoteValue((string) $value),
+            default => $this->db->getQuoter()->quoteValue((string) $value), // @phpstan-ignore cast.string
         };
     }
 
@@ -504,7 +502,7 @@ abstract class AbstractQueryBuilder implements QueryBuilderInterface
             return $sql;
         }
 
-        /** @psalm-var array<string, string> $replacements */
+        /** @var array<string, string> $replacements */
         foreach ($replacements as $placeholder => $replacement) {
             if ($placeholder[0] !== ':') {
                 unset($replacements[$placeholder]);

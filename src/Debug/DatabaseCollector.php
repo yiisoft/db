@@ -31,20 +31,20 @@ final class DatabaseCollector implements SummaryCollectorInterface
     private const QUERY_STATUS_SUCCESS = 'success';
 
     /**
-     * @psalm-var array<string, array{
+     * @var array<string, array{
      *     rowNumber: int,
      *     transactionId: int,
      *     sql: string,
      *     rawSql: string,
-     *     params: array,
+     *     params: mixed[],
      *     line: string,
      *     status: string,
      *     actions: array<string, mixed>
-     *     }>
+     * }>
      */
     private array $queries = [];
     /**
-     * @psalm-var array<int, array{
+     * @var array<int, array{
      *     id: int,
      *     position: int,
      *     status: string,
@@ -52,7 +52,7 @@ final class DatabaseCollector implements SummaryCollectorInterface
      *     level: string|null,
      *     actions: array<string, mixed>,
      *     exception: Throwable|null,
-     *     }>
+     * }>
      */
     private array $transactions = [];
 
@@ -60,7 +60,7 @@ final class DatabaseCollector implements SummaryCollectorInterface
     private int $currentTransactionId = 0;
 
     /**
-     * @psalm-suppress InvalidPropertyAssignmentValue
+     * @param mixed[] $params
      */
     public function collectQueryStart(
         string $id,
@@ -69,7 +69,7 @@ final class DatabaseCollector implements SummaryCollectorInterface
         array $params,
         string $line,
     ): void {
-        $this->queries[$id] = [
+        $this->queries[$id] = [ // @phpstan-ignore assign.propertyType
             'position' => $this->position++,
             'transactionId' => $this->currentTransactionId,
             'sql' => $sql,
@@ -86,45 +86,36 @@ final class DatabaseCollector implements SummaryCollectorInterface
         ];
     }
 
-    /**
-     * @psalm-suppress InvalidPropertyAssignmentValue
-     */
     public function collectQueryEnd(
         string $id,
         int $rowsNumber,
     ): void {
         $this->queries[$id]['rowsNumber'] = $rowsNumber;
-        $this->queries[$id]['status'] = self::QUERY_STATUS_SUCCESS;
-        $this->queries[$id]['actions'][] = [
+        $this->queries[$id]['status'] = self::QUERY_STATUS_SUCCESS; // @phpstan-ignore assign.propertyType
+        $this->queries[$id]['actions'][] = [ // @phpstan-ignore assign.propertyType
             'action' => self::ACTION_QUERY_END,
             'time' => microtime(true),
         ];
     }
 
-    /**
-     * @psalm-suppress InvalidPropertyAssignmentValue
-     */
     public function collectQueryError(
         string $id,
         Throwable $exception,
     ): void {
         $this->queries[$id]['exception'] = $exception;
-        $this->queries[$id]['status'] = self::QUERY_STATUS_ERROR;
-        $this->queries[$id]['actions'][] = [
+        $this->queries[$id]['status'] = self::QUERY_STATUS_ERROR; // @phpstan-ignore assign.propertyType
+        $this->queries[$id]['actions'][] = [ // @phpstan-ignore assign.propertyType
             'action' => self::ACTION_QUERY_ERROR,
             'time' => microtime(true),
         ];
     }
 
-    /**
-     * @psalm-suppress InvalidPropertyAssignmentValue
-     */
     public function collectTransactionStart(
         ?string $isolationLevel,
         string $line,
     ): void {
         $id = ++$this->currentTransactionId;
-        $this->transactions[$id] = [
+        $this->transactions[$id] = [ // @phpstan-ignore assign.propertyType
             'id' => $id,
             'position' => $this->position++,
             'status' => self::TRANSACTION_STATUS_START,
@@ -139,14 +130,11 @@ final class DatabaseCollector implements SummaryCollectorInterface
         ];
     }
 
-    /**
-     * @psalm-suppress InvalidPropertyAssignmentValue
-     */
     public function collectTransactionRollback(
         string $line,
     ): void {
         $this->transactions[$this->currentTransactionId]['status'] = self::TRANSACTION_STATUS_ROLLBACK;
-        $this->transactions[$this->currentTransactionId]['actions'][] = [
+        $this->transactions[$this->currentTransactionId]['actions'][] = [ // @phpstan-ignore assign.propertyType
             'action' => self::ACTION_TRANSACTION_ROLLBACK,
             'line' => $line,
             'time' => microtime(true),
@@ -154,14 +142,11 @@ final class DatabaseCollector implements SummaryCollectorInterface
         ++$this->currentTransactionId;
     }
 
-    /**
-     * @psalm-suppress InvalidPropertyAssignmentValue
-     */
     public function collectTransactionCommit(
         string $line,
     ): void {
         $this->transactions[$this->currentTransactionId]['status'] = self::TRANSACTION_STATUS_COMMIT;
-        $this->transactions[$this->currentTransactionId]['actions'][] = [
+        $this->transactions[$this->currentTransactionId]['actions'][] = [ // @phpstan-ignore assign.propertyType
             'action' => self::ACTION_TRANSACTION_COMMIT,
             'line' => $line,
             'time' => microtime(true),
@@ -169,9 +154,13 @@ final class DatabaseCollector implements SummaryCollectorInterface
         ++$this->currentTransactionId;
     }
 
+    /**
+     * @return mixed[]
+     */
     public function getCollected(): array
     {
         $queries = array_values($this->queries);
+        /** @var list<array{position: int}> $queries */
         usort($queries, fn(array $a, array $b) => $a['position'] <=> $b['position']);
 
         return [
@@ -180,6 +169,9 @@ final class DatabaseCollector implements SummaryCollectorInterface
         ];
     }
 
+    /**
+     * @return mixed[]
+     */
     public function getSummary(): array
     {
         return [

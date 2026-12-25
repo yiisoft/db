@@ -70,12 +70,13 @@ use const SORT_DESC;
  * It's used to query data from a database.
  *
  * @link https://en.wikipedia.org/wiki/Data_query_language
+ * @phpstan-import-type ParamsType from \Yiisoft\Db\Connection\ConnectionInterface
  */
 abstract class AbstractDQLQueryBuilder implements DQLQueryBuilderInterface
 {
     protected string $separator = ' ';
     /**
-     * @var array Map of condition aliases to condition classes. For example:
+     * @var array<string, class-string<ConditionInterface>> $conditionClasses Map of condition aliases to condition classes. For example:
      *
      * ```php
      * return [
@@ -91,12 +92,10 @@ abstract class AbstractDQLQueryBuilder implements DQLQueryBuilderInterface
      *
      * @see setConditonClasses()
      * @see defaultConditionClasses()
-     *
-     * @psalm-var array<string, class-string<ConditionInterface>> $conditionClasses
      */
     protected array $conditionClasses = [];
     /**
-     * @var array Map of expression aliases to expression classes.
+     * @var array<class-string<ExpressionInterface>, class-string<ExpressionBuilderInterface<*>>> Map of expression aliases to expression classes.
      *
      * For example:
      *
@@ -110,8 +109,6 @@ abstract class AbstractDQLQueryBuilder implements DQLQueryBuilderInterface
      *
      * {@see setExpressionBuilders()}
      * {@see defaultExpressionBuilders()}
-     *
-     * @psalm-var array<class-string<ExpressionInterface>, class-string<ExpressionBuilderInterface>>
      */
     protected array $expressionBuilders = [];
 
@@ -233,7 +230,7 @@ abstract class AbstractDQLQueryBuilder implements DQLQueryBuilderInterface
             return '';
         }
 
-        /** @psalm-var array<string, ExpressionInterface|string> $columns */
+        /** @var array<string, ExpressionInterface|string> $columns */
         foreach ($columns as $i => $column) {
             if ($column instanceof ExpressionInterface) {
                 $columns[$i] = $this->buildExpression($column, $params);
@@ -242,7 +239,7 @@ abstract class AbstractDQLQueryBuilder implements DQLQueryBuilderInterface
             }
         }
 
-        /** @psalm-var array<string, Expression|string> $columns */
+        /** @var array<string, Expression|string> $columns */
         return 'GROUP BY ' . implode(', ', $columns);
     }
 
@@ -260,7 +257,6 @@ abstract class AbstractDQLQueryBuilder implements DQLQueryBuilderInterface
         }
 
         foreach ($joins as $i => $join) {
-            /** @psalm-suppress DocblockTypeContradiction */
             if (!is_array($join) || !isset($join[0], $join[1])) {
                 throw new InvalidArgumentException(
                     'A join clause must be specified as an array of join type, join table, and optionally join condition.',
@@ -272,7 +268,7 @@ abstract class AbstractDQLQueryBuilder implements DQLQueryBuilderInterface
             $tables = $this->quoteTableNames(is_array($table) ? $table : [$table], $params);
 
             $table = reset($tables);
-            $joins[$i] = "$joinType $table";
+            $joins[$i] = "$joinType $table"; // @phpstan-ignore encapsedStringPart.nonString
 
             if (isset($join[2])) {
                 if (is_array($join[2]) && !isset($join[2][0])) {
@@ -291,7 +287,7 @@ abstract class AbstractDQLQueryBuilder implements DQLQueryBuilderInterface
             }
         }
 
-        /** @psalm-var array<string> $joins */
+        /** @var string[] $joins */ // @phpstan-ignore varTag.nativeType
         return implode($this->separator, $joins);
     }
 
@@ -320,7 +316,7 @@ abstract class AbstractDQLQueryBuilder implements DQLQueryBuilderInterface
 
         $orders = [];
 
-        /** @psalm-var array<string, ExpressionInterface|int|string> $columns */
+        /** @var array<string, ExpressionInterface|int|string> $columns */
         foreach ($columns as $name => $direction) {
             if ($direction instanceof ExpressionInterface) {
                 $orders[] = $this->buildExpression($direction, $params);
@@ -389,13 +385,13 @@ abstract class AbstractDQLQueryBuilder implements DQLQueryBuilderInterface
             if ($isIndexString && $i !== $column) {
                 /**
                  * @var string $i
-                 * @psalm-var string $columns[$i]
+                 * @var string $columns[$i]
                  */
-                $columns[$i] .= ' AS ' . $quoter->quoteColumnName($i);
+                $columns[$i] .= ' AS ' . $quoter->quoteColumnName($i); // @phpstan-ignore assignOp.invalid, offsetAccess.notFound, varTag.nativeType
             }
         }
 
-        /** @psalm-var array<string, Expression|string> $columns */
+        /** @var array<string, Expression|string> $columns */
         return $select . ' ' . implode(', ', $columns);
     }
 
@@ -407,7 +403,7 @@ abstract class AbstractDQLQueryBuilder implements DQLQueryBuilderInterface
 
         $result = '';
 
-        /** @psalm-var array<array{query:string|Query, all:bool}> $unions */
+        /** @var array<array{query:string|Query, all:bool}> $unions */
         foreach ($unions as $union) {
             if ($union['query'] instanceof QueryInterface) {
                 [$union['query'], $params] = $this->build($union['query'], $params);
@@ -459,6 +455,7 @@ abstract class AbstractDQLQueryBuilder implements DQLQueryBuilderInterface
     {
         /** operator format: operator, operand 1, operand 2, ... */
         if (isset($condition[0])) {
+            /** @var string[] $condition */
             $operator = strtoupper((string) array_shift($condition));
             $className = $this->conditionClasses[$operator] ?? Simple::class;
             return $className::fromArrayDefinition($operator, $condition);
@@ -489,6 +486,7 @@ abstract class AbstractDQLQueryBuilder implements DQLQueryBuilderInterface
             );
         }
 
+        /** @var ExpressionBuilderInterface<ExpressionInterface> */
         return new $this->expressionBuilders[$className]($this->queryBuilder);
     }
 
@@ -524,7 +522,7 @@ abstract class AbstractDQLQueryBuilder implements DQLQueryBuilderInterface
      *
      * See {@see conditionClasses} docs for details.
      *
-     * @psalm-return array<string, class-string<ConditionInterface>>
+     * @return array<string, class-string<ConditionInterface>>
      */
     protected function defaultConditionClasses(): array
     {
@@ -559,7 +557,7 @@ abstract class AbstractDQLQueryBuilder implements DQLQueryBuilderInterface
      *
      * See {@see expressionBuilders} docs for details.
      *
-     * @psalm-return array<class-string<ExpressionInterface>, class-string<ExpressionBuilderInterface>>
+     * @return array<class-string<ExpressionInterface>, class-string<ExpressionBuilderInterface<*>>>
      */
     protected function defaultExpressionBuilders(): array
     {
@@ -608,7 +606,7 @@ abstract class AbstractDQLQueryBuilder implements DQLQueryBuilderInterface
     /**
      * Extracts table alias if there is one or returns false.
      *
-     * @psalm-return string[]|bool
+     * @return string[]|bool
      */
     protected function extractAlias(string $table): array|bool
     {
@@ -622,11 +620,14 @@ abstract class AbstractDQLQueryBuilder implements DQLQueryBuilderInterface
     /**
      * @throws NotSupportedException
      *
-     * @return array The list of table names with quote.
+     * @param array<array-key, mixed> $tables
+     * @param ParamsType $params The binding parameters.
+     *
+     * @return mixed[] The list of table names with quote.
      */
     private function quoteTableNames(array $tables, array &$params): array
     {
-        /** @psalm-var array<array-key, array|QueryInterface|string> $tables */
+        /** @var array<array-key, mixed[]|QueryInterface|string> $tables */
         foreach ($tables as $i => $table) {
             if ($table instanceof QueryInterface) {
                 [$sql, $params] = $this->build($table, $params);
@@ -676,7 +677,6 @@ abstract class AbstractDQLQueryBuilder implements DQLQueryBuilderInterface
             return $name;
         }
 
-        /** @psalm-suppress PossiblyUndefinedArrayOffset */
         [$name, $columns] = explode('(', substr($name, 0, -1), 2);
         $name = trim($name);
 

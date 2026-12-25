@@ -30,8 +30,8 @@ use const SORT_NUMERIC;
 /**
  * Array manipulation methods.
  *
- * @psalm-import-type IndexBy from QueryInterface
- * @psalm-import-type ResultCallback from QueryInterface
+ * @phpstan-import-type IndexBy from QueryInterface
+ * @phpstan-import-type ResultCallback from QueryInterface
  */
 final class DbArrayHelper
 {
@@ -90,18 +90,14 @@ final class DbArrayHelper
      * ]
      * ```
      *
-     * @param array[] $rows The array of rows that needs to be arranged.
+     * @param list<array<string, mixed>> $rows The array of rows that needs to be arranged.
      * @param string[] $arrangeBy The array of keys that will be used to arrange the input array by one or more keys.
-     * @param Closure|string|null $indexBy The column name or anonymous function which result will be used to index the
+     * @param IndexBy|null $indexBy The column name or anonymous function which result will be used to index the
      * array.
-     * @param Closure|null $resultCallback The callback function that will be called with the result array. This can be
+     * @param ResultCallback|null $resultCallback The callback function that will be called with the result array. This can be
      * used to modify the result before returning it.
      *
-     * @return array[]|object[] The arranged array.
-     *
-     * @psalm-param list<array<string,mixed>> $rows
-     * @psalm-param IndexBy|null $indexBy
-     * @psalm-param ResultCallback|null $resultCallback
+     * @return mixed[][]|object[] The arranged array.
      */
     public static function arrange(
         array $rows,
@@ -123,20 +119,22 @@ final class DbArrayHelper
             $lastArray = &$arranged;
 
             foreach ($arrangeBy as $group) {
-                $value = (string) $element[$group];
+                $value = (string) $element[$group]; // @phpstan-ignore cast.string
 
+                /** @var mixed[] $lastArray */
                 $lastArray[$value] ??= [];
 
+                /** @var mixed[] $lastArray */
                 $lastArray = &$lastArray[$value];
             }
 
-            /** @psalm-suppress MixedArrayAssignment */
+            /** @var mixed[] $lastArray */
             $lastArray[] = $element;
 
             unset($lastArray);
         }
 
-        /** @var array[] $arranged */
+        /** @var mixed[][] $arranged */
         if ($indexBy !== null || $resultCallback !== null) {
             self::indexArranged($arranged, $indexBy, $resultCallback, count($arrangeBy));
         }
@@ -168,18 +166,13 @@ final class DbArrayHelper
      * ]
      * ```
      *
-     * @param array[] $rows The array of rows that needs to be indexed.
-     * @param Closure|string|null $indexBy The column name or anonymous function which result will be used to index the
+     * @param array<array<string, mixed>> $rows The array of rows that needs to be indexed.
+     * @param IndexBy|null $indexBy The column name or anonymous function which result will be used to index the
      * array.
-     * @param Closure|null $resultCallback The callback function that will be called with the result array. This can be
+     * @param ResultCallback|null $resultCallback The callback function that will be called with the result array. This can be
      * used to modify the result before returning it.
      *
-     * @return array[]|object[] The indexed array.
-     *
-     * @psalm-param array<array<string,mixed>> $rows
-     * @psalm-param IndexBy|null $indexBy
-     * @psalm-param ResultCallback|null $resultCallback
-     * @psalm-return array<array<string,mixed>|object>
+     * @return array<array<string, mixed>|object> The indexed array.
      */
     public static function index(
         array $rows,
@@ -202,7 +195,7 @@ final class DbArrayHelper
             $rows = ($resultCallback)($rows);
         }
 
-        /** @psalm-suppress MixedArgument */
+        /** @var array<int|string> $indexes */
         return !empty($indexes) ? array_combine($indexes, $rows) : $rows;
     }
 
@@ -213,7 +206,7 @@ final class DbArrayHelper
      *
      * Note that an empty array won't be considered associative.
      *
-     * @param array $array The array being checked.
+     * @param mixed[] $array The array being checked.
      *
      * @return bool Whether the array is associative.
      */
@@ -235,12 +228,11 @@ final class DbArrayHelper
     /**
      * Sorts an array of objects or arrays (with the same structure) by one or several keys.
      *
-     * @param array $array The array to be sorted. The array will be modified after calling this method.
+     * @param array<T> $array The array to be sorted. The array will be modified after calling this method.
      * @param string $key The key(s) to be sorted by.
      *
-     * @psalm-template T
-     * @psalm-param array<T> $array
-     * @psalm-param-out array<T> $array
+     * @template T
+     * @param-out array<T> $array
      */
     public static function multisort(
         array &$array,
@@ -271,9 +263,9 @@ final class DbArrayHelper
     /**
      * Converts an object into an array.
      *
-     * @param array|object $object The object to be converted into an array.
+     * @param mixed[]|object $object The object to be converted into an array.
      *
-     * @return array The array representation of the object.
+     * @return mixed[] The array representation of the object.
      */
     public static function toArray(array|object $object): array
     {
@@ -282,7 +274,7 @@ final class DbArrayHelper
         }
 
         if ($object instanceof JsonSerializable) {
-            /** @var array */
+            /** @var mixed[] */
             return $object->jsonSerialize();
         }
 
@@ -296,25 +288,19 @@ final class DbArrayHelper
     /**
      * Normalizes raw input into an array of expression values.
      *
-     * @param array|ExpressionInterface|string $raw Raw input to be normalized. It can be:
+     * @param TArray|TExpression|string $raw Raw input to be normalized. It can be:
      *  - an array of expression values;
      *  - a single expression object;
      *  - a string with comma-separated expression values.
      *
-     * @return array An array of normalized expressions.
+     * @return ($raw is string ? list<string> : ($raw is ExpressionInterface ? list{TExpression} : TArray)) An array of normalized expressions.
      *
-     * @psalm-template TArray as array
-     * @psalm-template TExpression as ExpressionInterface
-     * @psalm-param TArray|TExpression|string $raw
-     * @psalm-return ($raw is string ? list<string> : ($raw is ExpressionInterface ? list{TExpression} : TArray))
-     *
-     * @psalm-suppress InvalidFalsableReturnType Psalm cannot correct parse method code.
+     * @template TArray of mixed[]
+     * @template TExpression of ExpressionInterface
      */
     public static function normalizeExpressions(array|ExpressionInterface|string $raw): array
     {
-        /**
-         * @psalm-suppress PossiblyInvalidArgument,FalsableReturnStatement
-         */
+        /** @var mixed[] */
         return match (gettype($raw)) {
             GettypeResult::ARRAY => $raw,
             GettypeResult::STRING => preg_split('/\s*,\s*/', trim($raw), -1, PREG_SPLIT_NO_EMPTY),
@@ -325,9 +311,11 @@ final class DbArrayHelper
     /**
      * Recursively indexes the arranged array.
      *
-     * @psalm-assert array[]|object[] $arranged
-     * @psalm-param IndexBy|null $indexBy
-     * @psalm-param ResultCallback|null $resultCallback
+     * @param mixed[] $arranged
+     * @param IndexBy|null $indexBy
+     * @param ResultCallback|null $resultCallback
+     *
+     * @phpstan-assert mixed[][]|object[] $arranged
      */
     private static function indexArranged(
         array &$arranged,
@@ -335,7 +323,7 @@ final class DbArrayHelper
         ?Closure $resultCallback,
         int $depth,
     ): void {
-        /** @psalm-var list<array<string,mixed>> $rows */
+        /** @var list<array<string,mixed>> $rows */
         foreach ($arranged as &$rows) {
             if ($depth > 1) {
                 self::indexArranged($rows, $indexBy, $resultCallback, $depth - 1);

@@ -11,8 +11,6 @@ use function count;
 /**
  * Provides a common implementation for {@see AbstractLazyArray}, {@see AbstractStructuredLazyArray}
  * and {@see JsonLazyArray}.
- *
- * @method void prepareValue() Prepares the value to be used as an array or throws an exception if it's impossible.
  */
 trait LazyArrayTrait
 {
@@ -20,6 +18,8 @@ trait LazyArrayTrait
      * The raw value that can be represented as:
      * - a string retrieved value from the database that can be parsed into an array;
      * - an array of values if the value is already parsed.
+     *
+     * @return mixed[]|string
      */
     public function getRawValue(): array|string
     {
@@ -28,6 +28,8 @@ trait LazyArrayTrait
 
     /**
      * Returns parsed and typecasted value.
+     *
+     * @return mixed[]
      */
     public function getValue(): array
     {
@@ -36,6 +38,9 @@ trait LazyArrayTrait
         return $this->value;
     }
 
+    /**
+     * @return mixed[]
+     */
     public function jsonSerialize(): array
     {
         return $this->getValue();
@@ -88,6 +93,9 @@ trait LazyArrayTrait
         return count($this->value);
     }
 
+    /**
+     * @return ArrayIterator<array-key, mixed>
+     */
     public function getIterator(): ArrayIterator
     {
         $this->prepareValue();
