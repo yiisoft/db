@@ -23,7 +23,7 @@ jobs:
     name: DbMigration
 
     env:
-      PHP_VERSION: 8.5
+      PHP_VERSION: 8.6
       EXTENSIONS: pdo_mysql, pdo_oci, pdo_pgsql, pdo_sqlite, pdo_sqlsrv
 
     runs-on: ubuntu-latest
