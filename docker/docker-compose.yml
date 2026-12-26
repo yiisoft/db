@@ -4,6 +4,7 @@ services:
     build:
       context: ./..
       dockerfile: ./docker/Dockerfile
+    init: true
     volumes:
       - ./../src:/code/src
       - ./../tests:/code/tests
