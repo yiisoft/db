@@ -2,7 +2,7 @@
 
 ## 2.1.2 under development
 
-- no changes in this release.
+- Enh #1215: Throw `NotSupportedException` in `AbstractPdoCommand::getQueryMode()` for unsupported query modes (@vjik)
 
 ## 2.1.1 December 26, 2026
 
