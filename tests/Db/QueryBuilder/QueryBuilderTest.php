@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiisoft\Db\Tests\Db\QueryBuilder;
 
 use Closure;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\DataProviderExternal;
 use Yiisoft\Db\Connection\ConnectionInterface;
 use Yiisoft\Db\Connection\ServerInfoInterface;
@@ -17,6 +18,7 @@ use Yiisoft\Db\Expression\ExpressionInterface;
 use Yiisoft\Db\Query\Query;
 use Yiisoft\Db\Query\QueryExpressionBuilder;
 use Yiisoft\Db\Query\QueryInterface;
+use Yiisoft\Db\QueryBuilder\Condition\AbstractOverlaps;
 use Yiisoft\Db\QueryBuilder\Condition\Exists;
 use Yiisoft\Db\Schema\Column\ColumnBuilder;
 use Yiisoft\Db\Schema\Column\IntegerColumn;
@@ -24,6 +26,8 @@ use Yiisoft\Db\Tests\Provider\QueryBuilderProvider;
 use Yiisoft\Db\Tests\Support\Assert;
 use Yiisoft\Db\Tests\Support\IntegrationTestCase;
 use Yiisoft\Db\Tests\Support\Stub\QueryBuilder;
+use Yiisoft\Db\Tests\Support\Stub\QuerySubclass;
+use Yiisoft\Db\Tests\Support\Stub\SubclassOfQuerySubclass;
 
 use function fclose;
 use function fopen;
@@ -216,6 +220,19 @@ final class QueryBuilderTest extends IntegrationTestCase
         $qb->getExpressionBuilder($expression);
     }
 
+    public function testGetExpressionBuilderExceptionNamesClassOfExpressionWithParent(): void
+    {
+        $db = $this->getSharedConnection();
+        $qb = $db->getQueryBuilder();
+
+        $expression = new class ('column', []) extends AbstractOverlaps {};
+
+        $this->expectException(NotSupportedException::class);
+        $this->expectExceptionMessage('Expression of class ' . $expression::class . ' can not be built in ');
+
+        $qb->getExpressionBuilder($expression);
+    }
+
     public function testGetExpressionBuilderOfParentClass(): void
     {
         $db = $this->getSharedConnection();
@@ -226,9 +243,20 @@ final class QueryBuilderTest extends IntegrationTestCase
         $this->assertInstanceOf(QueryExpressionBuilder::class, $qb->getExpressionBuilder($query));
     }
 
-    public function testGetExpressionBuilderPrefersOwnClassToParentClass(): void
+    public function testGetExpressionBuilderOfGrandparentClass(): void
     {
         $db = $this->getSharedConnection();
+        $qb = $db->getQueryBuilder();
+
+        $this->assertInstanceOf(
+            QueryExpressionBuilder::class,
+            $qb->getExpressionBuilder(new SubclassOfQuerySubclass($db)),
+        );
+    }
+
+    public function testGetExpressionBuilderPrefersOwnClassToParentClass(): void
+    {
+        $db = $this->createConnection();
         $qb = $db->getQueryBuilder();
 
         $query = new class ($db) extends Query {};
@@ -237,23 +265,61 @@ final class QueryBuilderTest extends IntegrationTestCase
         $this->assertInstanceOf(ExpressionBuilder::class, $qb->getExpressionBuilder($query));
     }
 
-    public function testBuildConditionWithSubclassOfQuery(): void
+    public function testGetExpressionBuilderPrefersNearestParentClass(): void
+    {
+        $db = $this->createConnection();
+        $qb = $db->getQueryBuilder();
+
+        $qb->setExpressionBuilders([QuerySubclass::class => ExpressionBuilder::class]);
+
+        $this->assertInstanceOf(
+            ExpressionBuilder::class,
+            $qb->getExpressionBuilder(new SubclassOfQuerySubclass($db)),
+        );
+    }
+
+    /**
+     * @return iterable<string, array{Closure(QueryInterface, QueryInterface): QueryInterface, string}>
+     */
+    public static function subclassOfQueryAsSubquery(): iterable
+    {
+        yield 'exists' => [
+            static fn(QueryInterface $query, QueryInterface $subQuery) => $query->where(new Exists($subQuery)),
+            'SELECT * FROM [item] WHERE EXISTS (SELECT [id] FROM [order])',
+        ];
+        yield 'in' => [
+            static fn(QueryInterface $query, QueryInterface $subQuery) => $query->where(['id' => $subQuery]),
+            'SELECT * FROM [item] WHERE [id] IN (SELECT [id] FROM [order])',
+        ];
+        yield 'comparison' => [
+            static fn(QueryInterface $query, QueryInterface $subQuery) => $query->where(['>', 'id', $subQuery]),
+            'SELECT * FROM [item] WHERE [id] > (SELECT [id] FROM [order])',
+        ];
+        yield 'select' => [
+            static fn(QueryInterface $query, QueryInterface $subQuery) => $query->select(['order_id' => $subQuery]),
+            'SELECT (SELECT [id] FROM [order]) AS [order_id] FROM [item]',
+        ];
+        yield 'order by' => [
+            static fn(QueryInterface $query, QueryInterface $subQuery) => $query->orderBy($subQuery),
+            'SELECT * FROM [item] ORDER BY (SELECT [id] FROM [order])',
+        ];
+    }
+
+    /**
+     * @param Closure(QueryInterface, QueryInterface): QueryInterface $use
+     */
+    #[DataProvider('subclassOfQueryAsSubquery')]
+    public function testBuildSubclassOfQueryAsSubquery(Closure $use, string $expectedSql): void
     {
         $db = $this->getSharedConnection();
         $qb = $db->getQueryBuilder();
 
-        $subQuery = (new class ($db) extends Query {})->select('id')->from('order');
-        $query = (new Query($db))
-            ->from('item')
-            ->where(new Exists($subQuery))
-            ->andWhere(['id' => $subQuery]);
+        $subQuery = (new SubclassOfQuerySubclass($db))->select('id')->from('order');
+        $query = $use((new Query($db))->from('item'), $subQuery);
 
         [$sql, $params] = $qb->build($query);
 
-        $this->assertSame(
-            'SELECT * FROM [item] WHERE (EXISTS (SELECT [id] FROM [order])) AND ([id] IN (SELECT [id] FROM [order]))',
-            $sql,
-        );
+        $this->assertSame($expectedSql, $sql);
         $this->assertSame([], $params);
     }
 
