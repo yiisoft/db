@@ -1,9 +1,9 @@
 # Yii Database Change Log
 
-## 2.1.1 under development
+## 2.1.1 December 26, 2026
 
-- Enh #1214: Add PHP 8.6 support (@vjik)
 - Chg #1213: Replace Psalm with PHPStan (@vjik)
+- Enh #1214: Add PHP 8.6 support (@vjik)
 - Bug #1210: Replace every occurrence of named placeholders in `AbstractCommand::getRawSql()` and
   `AbstractQueryBuilder::replacePlaceholders()`, including SQL with unterminated trailing comments (@samdark)
 
