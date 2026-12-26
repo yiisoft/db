@@ -17,6 +17,7 @@ use Yiisoft\Db\Expression\Value\Param;
 use Yiisoft\Db\Connection\ConnectionInterface;
 use Yiisoft\Db\Exception\ConvertException;
 use Yiisoft\Db\Exception\Exception;
+use Yiisoft\Db\Exception\NotSupportedException;
 use Yiisoft\Db\Profiler\Context\CommandContext;
 use Yiisoft\Db\Profiler\ProfilerAwareInterface;
 use Yiisoft\Db\Profiler\ProfilerAwareTrait;
@@ -175,9 +176,12 @@ abstract class AbstractPdoCommand extends AbstractCommand implements PdoCommandI
         return $this->db->getQueryBuilder()->withTypecasting($this->dbTypecasting);
     }
 
+    /**
+     * @throws NotSupportedException
+     */
     protected function getQueryMode(int $queryMode): string
     {
-        return match ($queryMode) { // @phpstan-ignore match.unhandled
+        return match ($queryMode) {
             self::QUERY_MODE_EXECUTE => 'execute',
             self::QUERY_MODE_ROW => 'queryOne',
             self::QUERY_MODE_ALL => 'queryAll',
@@ -185,6 +189,7 @@ abstract class AbstractPdoCommand extends AbstractCommand implements PdoCommandI
             self::QUERY_MODE_CURSOR => 'query',
             self::QUERY_MODE_SCALAR => 'queryScalar',
             self::QUERY_MODE_ROW | self::QUERY_MODE_EXECUTE => 'insertReturningPks',
+            default => throw new NotSupportedException("Query mode '$queryMode' is not supported."),
         };
     }
 

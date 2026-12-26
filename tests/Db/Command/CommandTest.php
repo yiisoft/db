@@ -8,9 +8,11 @@ use PDO;
 use PHPUnit\Framework\Attributes\DataProviderExternal;
 use Yiisoft\Db\Constant\ColumnType;
 use Yiisoft\Db\Constant\PseudoType;
+use Yiisoft\Db\Driver\Pdo\AbstractPdoCommand;
 use Yiisoft\Db\Exception\NotSupportedException;
 use Yiisoft\Db\Expression\Expression;
 use Yiisoft\Db\Expression\Value\UuidValue;
+use Yiisoft\Db\QueryBuilder\QueryBuilderInterface;
 use Yiisoft\Db\Schema\Column\ColumnBuilder;
 use Yiisoft\Db\Schema\Column\ColumnInterface;
 use Yiisoft\Db\Schema\Column\IntegerColumn;
@@ -648,6 +650,32 @@ final class CommandTest extends IntegrationTestCase
             ),
             $sql,
         );
+    }
+
+    public function testUnsupportedQueryMode(): void
+    {
+        $command = new class (TestHelper::createSqliteMemoryConnection()) extends AbstractPdoCommand {
+            public function showDatabases(): array
+            {
+                throw new NotSupportedException();
+            }
+
+            public function getQueryModeForTest(int $queryMode): string
+            {
+                return $this->getQueryMode($queryMode);
+            }
+
+            protected function getQueryBuilder(): QueryBuilderInterface
+            {
+                return $this->db->getQueryBuilder();
+            }
+
+            protected function internalExecute(): void {}
+        };
+
+        $this->expectException(NotSupportedException::class);
+        $this->expectExceptionMessage("Query mode '1024' is not supported.");
+        $command->getQueryModeForTest(1024);
     }
 
     public function testUpdate(): void
