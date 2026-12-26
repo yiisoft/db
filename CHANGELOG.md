@@ -1,5 +1,9 @@
 # Yii Database Change Log
 
+## 2.1.2 under development
+
+- no changes in this release.
+
 ## 2.1.1 December 26, 2026
 
 - Chg #1213: Replace Psalm with PHPStan (@vjik)
