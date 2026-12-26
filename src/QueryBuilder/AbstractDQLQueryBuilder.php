@@ -53,6 +53,7 @@ use function array_filter;
 use function array_merge;
 use function array_shift;
 use function count;
+use function get_parent_class;
 use function implode;
 use function is_array;
 use function is_string;
@@ -105,6 +106,7 @@ abstract class AbstractDQLQueryBuilder implements DQLQueryBuilderInterface
      * ]
      * ```
      * This property is mainly used by {@see buildExpression()} to build SQL expressions form expression objects.
+     * An expression whose class has no builder is built by the builder of its nearest parent class that has one.
      * See default values in {@see defaultExpressionBuilders()} method.
      *
      * {@see setExpressionBuilders()}
@@ -480,10 +482,14 @@ abstract class AbstractDQLQueryBuilder implements DQLQueryBuilderInterface
     {
         $className = $expression::class;
 
-        if (!isset($this->expressionBuilders[$className])) {
-            throw new NotSupportedException(
-                'Expression of class ' . $className . ' can not be built in ' . static::class,
-            );
+        while (!isset($this->expressionBuilders[$className])) {
+            $className = get_parent_class($className);
+
+            if ($className === false) {
+                throw new NotSupportedException(
+                    'Expression of class ' . $expression::class . ' can not be built in ' . static::class,
+                );
+            }
         }
 
         /** @var ExpressionBuilderInterface<ExpressionInterface> */

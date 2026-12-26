@@ -12,9 +12,12 @@ use Yiisoft\Db\Exception\Exception;
 use InvalidArgumentException;
 use Yiisoft\Db\Exception\NotSupportedException;
 use Yiisoft\Db\Expression\Expression;
+use Yiisoft\Db\Expression\ExpressionBuilder;
 use Yiisoft\Db\Expression\ExpressionInterface;
 use Yiisoft\Db\Query\Query;
+use Yiisoft\Db\Query\QueryExpressionBuilder;
 use Yiisoft\Db\Query\QueryInterface;
+use Yiisoft\Db\QueryBuilder\Condition\Exists;
 use Yiisoft\Db\Schema\Column\ColumnBuilder;
 use Yiisoft\Db\Schema\Column\IntegerColumn;
 use Yiisoft\Db\Tests\Provider\QueryBuilderProvider;
@@ -211,6 +214,47 @@ final class QueryBuilderTest extends IntegrationTestCase
         $expression = new class implements ExpressionInterface {};
         $qb = $db->getQueryBuilder();
         $qb->getExpressionBuilder($expression);
+    }
+
+    public function testGetExpressionBuilderOfParentClass(): void
+    {
+        $db = $this->getSharedConnection();
+        $qb = $db->getQueryBuilder();
+
+        $query = new class ($db) extends Query {};
+
+        $this->assertInstanceOf(QueryExpressionBuilder::class, $qb->getExpressionBuilder($query));
+    }
+
+    public function testGetExpressionBuilderPrefersOwnClassToParentClass(): void
+    {
+        $db = $this->getSharedConnection();
+        $qb = $db->getQueryBuilder();
+
+        $query = new class ($db) extends Query {};
+        $qb->setExpressionBuilders([$query::class => ExpressionBuilder::class]);
+
+        $this->assertInstanceOf(ExpressionBuilder::class, $qb->getExpressionBuilder($query));
+    }
+
+    public function testBuildConditionWithSubclassOfQuery(): void
+    {
+        $db = $this->getSharedConnection();
+        $qb = $db->getQueryBuilder();
+
+        $subQuery = (new class ($db) extends Query {})->select('id')->from('order');
+        $query = (new Query($db))
+            ->from('item')
+            ->where(new Exists($subQuery))
+            ->andWhere(['id' => $subQuery]);
+
+        [$sql, $params] = $qb->build($query);
+
+        $this->assertSame(
+            'SELECT * FROM [item] WHERE (EXISTS (SELECT [id] FROM [order])) AND ([id] IN (SELECT [id] FROM [order]))',
+            $sql,
+        );
+        $this->assertSame([], $params);
     }
 
     /**
