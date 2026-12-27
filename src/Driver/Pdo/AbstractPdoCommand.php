@@ -331,12 +331,8 @@ abstract class AbstractPdoCommand extends AbstractCommand implements PdoCommandI
      */
     private function getResultColumns(): array
     {
+        /** @var PDOStatement $pdoStatement */
         $pdoStatement = $this->pdoStatement;
-
-        if ($pdoStatement === null) {
-            return [];
-        }
-
         $columns = [];
         $schema = $this->db->getSchema();
         $count = $pdoStatement->columnCount();
