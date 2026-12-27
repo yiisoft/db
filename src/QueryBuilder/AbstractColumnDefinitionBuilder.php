@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Yiisoft\Db\QueryBuilder;
 
+use InvalidArgumentException;
 use Yiisoft\Db\Constant\ColumnType;
 use Yiisoft\Db\Constant\ReferentialAction;
+use Yiisoft\Db\Constraint\ForeignKey;
 use Yiisoft\Db\Schema\Column\CollatableColumnInterface;
 use Yiisoft\Db\Schema\Column\ColumnInterface;
 use Yiisoft\Db\Schema\Column\EnumColumn;
@@ -57,6 +59,20 @@ abstract class AbstractColumnDefinitionBuilder implements ColumnDefinitionBuilde
     public function buildAlter(ColumnInterface $column): string
     {
         return $this->build($column);
+    }
+
+    public function buildForeignKey(ForeignKey $fk): string
+    {
+        if ($fk->columnNames === [] || $fk->foreignTableName === '') {
+            throw new InvalidArgumentException('A foreign key requires local columns and a referenced table.');
+        }
+
+        $constraint = $fk->name === ''
+            ? ''
+            : 'CONSTRAINT ' . $this->queryBuilder->getQuoter()->quoteColumnName($fk->name) . ' ';
+
+        return $constraint . 'FOREIGN KEY (' . $this->queryBuilder->buildColumns($fk->columnNames) . ')'
+            . ' REFERENCES ' . $this->buildForeignKeyReference($fk);
     }
 
     public function buildType(ColumnInterface $column): string
@@ -264,26 +280,7 @@ abstract class AbstractColumnDefinitionBuilder implements ColumnDefinitionBuilde
             return '';
         }
 
-        $quoter = $this->queryBuilder->getQuoter();
-
-        $sql = $reference->foreignSchemaName === ''
-            ? $quoter->quoteTableName($reference->foreignTableName)
-            : $quoter->quoteTableName($reference->foreignSchemaName)
-                . '.' . $quoter->quoteTableName($reference->foreignTableName);
-
-        if (!empty($reference->foreignColumnNames)) {
-            $sql .= ' (' . $this->queryBuilder->buildColumns($reference->foreignColumnNames) . ')';
-        }
-
-        if ($reference->onDelete !== null) {
-            $sql .= $this->buildOnDelete($reference->onDelete);
-        }
-
-        if ($reference->onUpdate !== null) {
-            $sql .= $this->buildOnUpdate($reference->onUpdate);
-        }
-
-        return $sql;
+        return $this->buildForeignKeyReference($reference);
     }
 
     /**
@@ -337,5 +334,29 @@ abstract class AbstractColumnDefinitionBuilder implements ColumnDefinitionBuilde
     protected function getDefaultUuidExpression(): string
     {
         return '';
+    }
+
+    private function buildForeignKeyReference(ForeignKey $reference): string
+    {
+        $quoter = $this->queryBuilder->getQuoter();
+
+        $sql = $reference->foreignSchemaName === ''
+            ? $quoter->quoteTableName($reference->foreignTableName)
+            : $quoter->quoteTableName($reference->foreignSchemaName)
+                . '.' . $quoter->quoteTableName($reference->foreignTableName);
+
+        if (!empty($reference->foreignColumnNames)) {
+            $sql .= ' (' . $this->queryBuilder->buildColumns($reference->foreignColumnNames) . ')';
+        }
+
+        if ($reference->onDelete !== null) {
+            $sql .= $this->buildOnDelete($reference->onDelete);
+        }
+
+        if ($reference->onUpdate !== null) {
+            $sql .= $this->buildOnUpdate($reference->onUpdate);
+        }
+
+        return $sql;
     }
 }

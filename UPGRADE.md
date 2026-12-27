@@ -7,6 +7,14 @@ application when you upgrade the package from one version to another.
 > to upgrade from version A to version C and there is version B between A and C, you need
 > to following the instructions for both A and B.
 
+## Upgrade from 2.x to 3.x
+
+### Table-level foreign keys
+
+If you implement `ColumnDefinitionBuilderInterface` directly, add
+`buildForeignKey(\Yiisoft\Db\Constraint\ForeignKey $fk): string` to return a foreign key definition for
+`CREATE TABLE`. Builders extending `AbstractColumnDefinitionBuilder` inherit the implementation.
+
 ## Upgrade from 1.x to 2.x
 
 ### Remove `ColumnInterface`

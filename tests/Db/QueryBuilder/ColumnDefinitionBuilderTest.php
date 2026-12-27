@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Yiisoft\Db\Tests\Db\QueryBuilder;
 
+use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
+use Yiisoft\Db\Constant\ReferentialAction;
+use Yiisoft\Db\Constraint\ForeignKey;
 use Yiisoft\Db\QueryBuilder\AbstractColumnDefinitionBuilder;
 use Yiisoft\Db\Schema\Column\ColumnBuilder;
 use Yiisoft\Db\Schema\Column\ColumnInterface;
@@ -43,5 +46,49 @@ final class ColumnDefinitionBuilderTest extends TestCase
         $column = ColumnBuilder::uuidPrimaryKey();
 
         $this->assertSame('uuid PRIMARY KEY', $cdb->build($column));
+    }
+
+    public function testBuildForeignKey(): void
+    {
+        $builder = TestHelper::createSqliteMemoryConnection()->getQueryBuilder()->getColumnDefinitionBuilder();
+        $fk = new ForeignKey(
+            name: 'fk order',
+            columnNames: ['tenant id', 'order_id'],
+            foreignSchemaName: 'sales',
+            foreignTableName: 'order',
+            foreignColumnNames: ['tenant', 'id'],
+            onDelete: ReferentialAction::CASCADE,
+            onUpdate: ReferentialAction::RESTRICT,
+        );
+
+        $this->assertSame(
+            'CONSTRAINT [fk order] FOREIGN KEY ([tenant id], [order_id])'
+            . ' REFERENCES [sales].[order] ([tenant], [id]) ON DELETE CASCADE ON UPDATE RESTRICT',
+            $builder->buildForeignKey($fk),
+        );
+    }
+
+    public function testBuildUnnamedForeignKeyReferencingPrimaryKey(): void
+    {
+        $builder = TestHelper::createSqliteMemoryConnection()->getQueryBuilder()->getColumnDefinitionBuilder();
+        $fk = new ForeignKey(columnNames: ['parent_id'], foreignTableName: 'parent');
+
+        $this->assertSame('FOREIGN KEY ([parent_id]) REFERENCES [parent]', $builder->buildForeignKey($fk));
+    }
+
+    public function testBuildForeignKeyWithoutLocalColumns(): void
+    {
+        $builder = TestHelper::createSqliteMemoryConnection()->getQueryBuilder()->getColumnDefinitionBuilder();
+
+        $this->expectException(InvalidArgumentException::class);
+        $builder->buildForeignKey(new ForeignKey(foreignTableName: 'parent'));
+    }
+
+    public function testBuildForeignKeyWithoutReferencedTable(): void
+    {
+        $builder = TestHelper::createSqliteMemoryConnection()->getQueryBuilder()->getColumnDefinitionBuilder();
+
+        $this->expectException(InvalidArgumentException::class);
+        $builder->buildForeignKey(new ForeignKey(columnNames: ['parent_id']));
     }
 }

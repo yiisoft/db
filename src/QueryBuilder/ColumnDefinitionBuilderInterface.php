@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Yiisoft\Db\QueryBuilder;
 
+use InvalidArgumentException;
+use Yiisoft\Db\Constraint\ForeignKey;
 use Yiisoft\Db\Exception\NotSupportedException;
 use Yiisoft\Db\Schema\Column\ColumnInterface;
 
@@ -24,6 +26,16 @@ interface ColumnDefinitionBuilderInterface
      * Builds column definition for `ALTER` operation based on given column instance.
      */
     public function buildAlter(ColumnInterface $column): string;
+
+    /**
+     * Builds a table-level foreign key constraint for use in a CREATE TABLE statement.
+     * An empty constraint name omits the CONSTRAINT clause. If no referenced columns are
+     * specified, the database must support referencing the primary key implicitly.
+     *
+     * @throws InvalidArgumentException If the local columns or referenced table are missing.
+     * @throws NotSupportedException If the DBMS cannot build the definition.
+     */
+    public function buildForeignKey(ForeignKey $fk): string;
 
     /**
      * Builds the type definition for the column. For example: `varchar(128)` or `decimal(10,2)`.
