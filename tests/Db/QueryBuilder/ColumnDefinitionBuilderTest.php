@@ -48,6 +48,18 @@ final class ColumnDefinitionBuilderTest extends TestCase
         $this->assertSame('uuid PRIMARY KEY', $cdb->build($column));
     }
 
+    public function testBuildInlineReference(): void
+    {
+        $builder = TestHelper::createSqliteMemoryConnection()->getQueryBuilder()->getColumnDefinitionBuilder();
+        $column = ColumnBuilder::integer()->reference(new ForeignKey(
+            foreignTableName: 'parent',
+            foreignColumnNames: ['id'],
+            onDelete: ReferentialAction::CASCADE,
+        ));
+
+        $this->assertSame('integer REFERENCES [parent] ([id]) ON DELETE CASCADE', $builder->build($column));
+    }
+
     public function testBuildForeignKey(): void
     {
         $builder = TestHelper::createSqliteMemoryConnection()->getQueryBuilder()->getColumnDefinitionBuilder();
