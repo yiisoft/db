@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Yiisoft\Db\Tests\Common;
 
 use Closure;
+use DateTimeImmutable;
+use DateTimeZone;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\DataProviderExternal;
 use Yiisoft\Db\Expression\CompositeExpression;
@@ -1153,5 +1155,39 @@ abstract class CommonQueryTest extends IntegrationTestCase
         $this->assertSame($expected, $query->one());
         $this->assertSame([$expected], $query->all());
         $this->assertSame([$expected], iterator_to_array($query->each()));
+    }
+
+    public function testTypecastingDateTimeWithEqualColumnNames(): void
+    {
+        $db = $this->getSharedConnection();
+        $command = $db->createCommand();
+        $tableName = 'test_equal_column_names';
+
+        if ($db->getTableSchema($tableName, true) !== null) {
+            $command->dropTable($tableName)->execute();
+        }
+
+        $command->createTable($tableName, [
+            'id' => ColumnBuilder::integer(),
+            'created_at' => ColumnBuilder::datetime(),
+        ])->execute();
+        $command->insert($tableName, ['id' => 1, 'created_at' => '2025-04-19 14:11:35'])->execute();
+
+        // PDO returns the date as a string.
+        $date = new DateTimeImmutable('2025-04-19 14:11:35', new DateTimeZone('UTC'));
+        $query = (new Query($db))->from($tableName)->withTypecasting();
+
+        foreach ([
+            [['id as value', 'created_at as value'], ['value' => $date]],
+            [["$tableName.id", 'id', 'created_at'], ['id' => 1, 'created_at' => $date]],
+        ] as [$columns, $expected]) {
+            $query->select($columns);
+
+            $this->assertEquals($expected, $query->one());
+            $this->assertEquals([$expected], $query->all());
+            $this->assertEquals([$expected], iterator_to_array($query->each()));
+        }
+
+        $command->dropTable($tableName)->execute();
     }
 }
