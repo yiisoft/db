@@ -36,6 +36,14 @@ abstract class AbstractColumnDefinitionBuilder implements ColumnDefinitionBuilde
      */
     protected const TYPES_WITH_SCALE = [];
 
+    private const REFERENTIAL_ACTIONS = [
+        ReferentialAction::CASCADE,
+        ReferentialAction::NO_ACTION,
+        ReferentialAction::RESTRICT,
+        ReferentialAction::SET_DEFAULT,
+        ReferentialAction::SET_NULL,
+    ];
+
     public function __construct(
         protected QueryBuilderInterface $queryBuilder,
     ) {}
@@ -65,6 +73,12 @@ abstract class AbstractColumnDefinitionBuilder implements ColumnDefinitionBuilde
     {
         if ($fk->columnNames === [] || $fk->foreignTableName === '') {
             throw new InvalidArgumentException('A foreign key requires local columns and a referenced table.');
+        }
+
+        foreach ([$fk->onDelete, $fk->onUpdate] as $action) {
+            if ($action !== null && !in_array($action, self::REFERENTIAL_ACTIONS, true)) {
+                throw new InvalidArgumentException('Unknown referential action.');
+            }
         }
 
         $constraint = $fk->name === ''

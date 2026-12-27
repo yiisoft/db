@@ -32,7 +32,8 @@ interface ColumnDefinitionBuilderInterface
      * An empty constraint name omits the CONSTRAINT clause. If no referenced columns are
      * specified, the database must support referencing the primary key implicitly.
      *
-     * @throws InvalidArgumentException If the local columns or referenced table are missing.
+     * @throws InvalidArgumentException If the local columns or referenced table are missing,
+     * or a referential action is unknown.
      * @throws NotSupportedException If the DBMS cannot build the definition.
      */
     public function buildForeignKey(ForeignKey $fk): string;

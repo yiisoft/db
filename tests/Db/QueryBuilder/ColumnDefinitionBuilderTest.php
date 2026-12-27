@@ -103,4 +103,22 @@ final class ColumnDefinitionBuilderTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $builder->buildForeignKey(new ForeignKey(columnNames: ['parent_id']));
     }
+
+    public function testBuildForeignKeyWithUnknownDeleteAction(): void
+    {
+        $builder = TestHelper::createSqliteMemoryConnection()->getQueryBuilder()->getColumnDefinitionBuilder();
+        $fk = new ForeignKey(columnNames: ['parent_id'], foreignTableName: 'parent', onDelete: 'UNKNOWN');
+
+        $this->expectException(InvalidArgumentException::class);
+        $builder->buildForeignKey($fk);
+    }
+
+    public function testBuildForeignKeyWithUnknownUpdateAction(): void
+    {
+        $builder = TestHelper::createSqliteMemoryConnection()->getQueryBuilder()->getColumnDefinitionBuilder();
+        $fk = new ForeignKey(columnNames: ['parent_id'], foreignTableName: 'parent', onUpdate: 'UNKNOWN');
+
+        $this->expectException(InvalidArgumentException::class);
+        $builder->buildForeignKey($fk);
+    }
 }
