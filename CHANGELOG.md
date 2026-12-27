@@ -1,5 +1,9 @@
 # Yii Database Change Log
 
+## 3.0.0 under development
+
+- New #1219: Add `ColumnDefinitionBuilderInterface::buildForeignKey()` to build table-level foreign key constraints (@ChandraDvitiyah)
+
 ## 2.1.2 under development
 
 - Enh #1215: Throw `NotSupportedException` in `AbstractPdoCommand::getQueryMode()` for unsupported query modes (@vjik)
