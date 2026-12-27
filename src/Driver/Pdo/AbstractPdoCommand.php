@@ -257,7 +257,7 @@ abstract class AbstractPdoCommand extends AbstractCommand implements PdoCommandI
             if (
                 $this->phpTypecasting
                 && $result !== false
-                && ($column = $this->getResultColumn(0)) !== null
+                && ($column = $this->getFirstResultColumn()) !== null
             ) {
                 $result = $column->phpTypecast($result);
             }
@@ -267,7 +267,7 @@ abstract class AbstractPdoCommand extends AbstractCommand implements PdoCommandI
             if (
                 $this->phpTypecasting
                 && !empty($result)
-                && ($column = $this->getResultColumn(0)) !== null
+                && ($column = $this->getFirstResultColumn()) !== null
             ) {
                 $result = array_map($column->phpTypecast(...), $result);
             }
@@ -308,11 +308,11 @@ abstract class AbstractPdoCommand extends AbstractCommand implements PdoCommandI
     }
 
     /**
-     * Returns the column instance from the query result by the index, or `null` if the column type cannot be determined.
+     * Returns the first column instance from the query result, or `null` if the column type cannot be determined.
      */
-    private function getResultColumn(int $index): ?ColumnInterface
+    private function getFirstResultColumn(): ?ColumnInterface
     {
-        $metadata = $this->pdoStatement?->getColumnMeta($index);
+        $metadata = $this->pdoStatement?->getColumnMeta(0);
 
         if (empty($metadata)) {
             return null;
@@ -331,14 +331,21 @@ abstract class AbstractPdoCommand extends AbstractCommand implements PdoCommandI
      */
     private function getResultColumns(): array
     {
+        $pdoStatement = $this->pdoStatement;
+
+        if ($pdoStatement === null) {
+            return [];
+        }
+
         $columns = [];
-        $count = $this->pdoStatement?->columnCount() ?? 0;
+        $schema = $this->db->getSchema();
+        $count = $pdoStatement->columnCount();
 
         for ($i = 0; $i < $count; ++$i) {
-            $metadata = $this->pdoStatement?->getColumnMeta($i);
+            $metadata = $pdoStatement->getColumnMeta($i);
 
             if (!empty($metadata)) {
-                $columns[$metadata['name']] = $this->db->getSchema()->getResultColumn($metadata);
+                $columns[$metadata['name']] = $schema->getResultColumn($metadata);
             }
         }
 
