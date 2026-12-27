@@ -24,7 +24,7 @@ use Yiisoft\Db\Profiler\ProfilerAwareTrait;
 use Yiisoft\Db\QueryBuilder\QueryBuilderInterface;
 use Yiisoft\Db\Schema\Column\ColumnInterface;
 
-use function array_keys;
+use function array_filter;
 use function array_map;
 
 /**
@@ -233,9 +233,8 @@ abstract class AbstractPdoCommand extends AbstractCommand implements PdoCommandI
         if ($queryMode === self::QUERY_MODE_CURSOR) {
             $dataReader = new PdoDataReader($this->pdoStatement); // @phpstan-ignore argument.type
 
-            if ($this->phpTypecasting && ($row = $dataReader->current()) !== false) {
-                /** @var array<string,mixed> $row */
-                $dataReader->typecastColumns($this->getResultColumns(array_keys($row)));
+            if ($this->phpTypecasting && $dataReader->valid()) {
+                $dataReader->typecastColumns($this->getResultColumns());
             }
 
             return $dataReader;
@@ -323,25 +322,27 @@ abstract class AbstractPdoCommand extends AbstractCommand implements PdoCommandI
     }
 
     /**
-     * Returns column instances with keys from the query result.
+     * Returns column instances from the query result indexed by column name.
+     *
+     * If several columns have the same name, the last one is used, as {@see PDO::FETCH_ASSOC} does with values.
+     * Columns whose type cannot be determined are omitted.
      *
      * @return array<string, ColumnInterface>
-     *
-     * @param list<string> $keys
      */
-    private function getResultColumns(array $keys): array
+    private function getResultColumns(): array
     {
         $columns = [];
+        $count = $this->pdoStatement?->columnCount() ?? 0;
 
-        foreach ($keys as $i => $key) {
-            $column = $this->getResultColumn($i);
+        for ($i = 0; $i < $count; ++$i) {
+            $metadata = $this->pdoStatement?->getColumnMeta($i);
 
-            if ($column !== null) {
-                $columns[$key] = $column;
+            if (!empty($metadata)) {
+                $columns[$metadata['name']] = $this->db->getSchema()->getResultColumn($metadata);
             }
         }
 
-        return $columns;
+        return array_filter($columns);
     }
 
     /**
@@ -353,8 +354,7 @@ abstract class AbstractPdoCommand extends AbstractCommand implements PdoCommandI
      */
     private function phpTypecastRows(array $rows): array
     {
-        $keys = array_keys($rows[0]);
-        $columns = $this->getResultColumns($keys);
+        $columns = $this->getResultColumns();
 
         if (empty($columns)) {
             return $rows;

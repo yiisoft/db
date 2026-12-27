@@ -20,6 +20,7 @@ use Yiisoft\Db\Tests\Provider\QueryProvider;
 use Yiisoft\Db\Tests\Support\IntegrationTestCase;
 
 use function array_keys;
+use function iterator_to_array;
 
 use const SORT_ASC;
 use const SORT_DESC;
@@ -1118,5 +1119,39 @@ abstract class CommonQueryTest extends IntegrationTestCase
             ],
             $results,
         );
+    }
+
+    public static function dataTypecastingWithEqualColumnNames(): iterable
+    {
+        yield 'last column is used' => [
+            ['id as name', 'customer.name'],
+            ['name' => 'user1'],
+        ];
+        yield 'next column keeps its type' => [
+            ['customer.id', 'id', 'name'],
+            ['id' => 1, 'name' => 'user1'],
+        ];
+        // SQLite does not provide a type for the last column when all rows are fetched.
+        yield 'last column is an expression' => [
+            ['id as name', new Expression("'abc' AS [[name]]")],
+            ['name' => 'abc'],
+        ];
+    }
+
+    #[DataProvider('dataTypecastingWithEqualColumnNames')]
+    public function testTypecastingWithEqualColumnNames(array $columns, array $expected): void
+    {
+        $db = $this->getSharedConnection();
+        $this->loadFixture();
+
+        $query = (new Query($db))
+            ->select($columns)
+            ->from('customer')
+            ->where(['id' => 1])
+            ->withTypecasting();
+
+        $this->assertSame($expected, $query->one());
+        $this->assertSame([$expected], $query->all());
+        $this->assertSame([$expected], iterator_to_array($query->each()));
     }
 }

@@ -3,6 +3,7 @@
 ## 2.1.2 under development
 
 - Enh #1215: Throw `NotSupportedException` in `AbstractPdoCommand::getQueryMode()` for unsupported query modes (@vjik)
+- Bug #1150: Fix typecasting of query results that contain several columns with the same name (@omarkhan2217)
 
 ## 2.1.1 December 26, 2026
 
