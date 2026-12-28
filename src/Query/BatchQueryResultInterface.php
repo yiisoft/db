@@ -32,8 +32,8 @@ use Yiisoft\Db\Exception\InvalidConfigException;
  *
  * @extends Iterator<int, array>
  *
- * @psalm-import-type IndexBy from QueryInterface
- * @psalm-import-type ResultCallback from QueryInterface
+ * @phpstan-import-type IndexBy from QueryInterface
+ * @phpstan-import-type ResultCallback from QueryInterface
  */
 interface BatchQueryResultInterface extends Iterator
 {
@@ -73,7 +73,7 @@ interface BatchQueryResultInterface extends Iterator
      *
      * This method is required by the interface {@see Iterator}.
      *
-     * @return array The current dataset.
+     * @return mixed[] The current dataset.
      */
     public function current(): array;
 
@@ -99,14 +99,14 @@ interface BatchQueryResultInterface extends Iterator
     public function batchSize(int $value): static;
 
     /**
-     * @psalm-param IndexBy|null $indexBy
+     * @param IndexBy|null $indexBy
      */
     public function indexBy(Closure|string|null $indexBy): static;
 
     /**
      * Sets a callback function to be called for the result of the query.
      *
-     * @psalm-param ResultCallback|null $callback
+     * @param ResultCallback|null $callback
      */
     public function resultCallback(?Closure $callback): static;
 }

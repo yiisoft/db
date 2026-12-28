@@ -15,8 +15,6 @@ use const PHP_VERSION_ID;
 
 /**
  * @group db
- *
- * @psalm-suppress PropertyNotSetInConstructor
  */
 final class PdoDriverTest extends TestCase
 {

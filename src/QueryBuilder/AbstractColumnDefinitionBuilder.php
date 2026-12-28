@@ -156,7 +156,6 @@ abstract class AbstractColumnDefinitionBuilder implements ColumnDefinitionBuilde
             return '';
         }
 
-        /** @psalm-suppress PossiblyNullOperand */
         return ' COLLATE ' . $column->getCollation();
     }
 
@@ -290,7 +289,7 @@ abstract class AbstractColumnDefinitionBuilder implements ColumnDefinitionBuilde
     /**
      * Builds the ON DELETE clause for the column reference.
      *
-     * @psalm-param ReferentialAction::* $onDelete
+     * @param ReferentialAction::* $onDelete
      */
     protected function buildOnDelete(string $onDelete): string
     {
@@ -300,7 +299,7 @@ abstract class AbstractColumnDefinitionBuilder implements ColumnDefinitionBuilde
     /**
      * Builds the ON UPDATE clause for the column reference.
      *
-     * @psalm-param ReferentialAction::* $onUpdate
+     * @param ReferentialAction::* $onUpdate
      */
     protected function buildOnUpdate(string $onUpdate): string
     {

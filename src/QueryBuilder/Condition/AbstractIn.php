@@ -18,13 +18,11 @@ use function is_string;
 abstract class AbstractIn implements ConditionInterface
 {
     /**
-     * @param ExpressionInterface|iterable|string $column The column name. If it's an array, a composite
+     * @param iterable<string|ExpressionInterface>|string|ExpressionInterface $column The column name. If it's an array, a composite
      * condition will be generated.
-     * @param iterable|QueryInterface $values An array of values that {@see $columns} value should be among.
+     * @param iterable<mixed>|QueryInterface $values An array of values that {@see $columns} value should be among.
      * If it's an empty array, the generated expression will be a `false` value if {@see $operator} is `IN` and empty if
      * operator is `NOT IN`.
-     *
-     * @psalm-param iterable<string|ExpressionInterface>|string|ExpressionInterface $column
      */
     final public function __construct(
         public readonly iterable|string|ExpressionInterface $column,
@@ -53,7 +51,7 @@ abstract class AbstractIn implements ConditionInterface
      *
      * @throws InvalidArgumentException If the column isn't a `string`, `iterable` or `ExpressionInterface`.
      *
-     * @psalm-return array<string|ExpressionInterface>|string|ExpressionInterface
+     * @return array<string|ExpressionInterface>|string|ExpressionInterface
      */
     private static function validateColumn(string $operator, mixed $column): string|array|ExpressionInterface
     {
@@ -73,7 +71,7 @@ abstract class AbstractIn implements ConditionInterface
                     );
                 }
             }
-            /** @psalm-var array<string|ExpressionInterface> */
+            /** @var array<string|ExpressionInterface> */
             return $column;
         }
 
@@ -86,6 +84,8 @@ abstract class AbstractIn implements ConditionInterface
      * Validates the given values to be `iterable` or `QueryInterface`.
      *
      * @throws InvalidArgumentException If the values aren't an `iterable` or `QueryInterface`.
+     *
+     * @return iterable<mixed>|QueryInterface
      */
     private static function validateValues(string $operator, mixed $values): iterable|QueryInterface
     {

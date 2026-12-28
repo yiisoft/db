@@ -25,16 +25,14 @@ abstract class AbstractStructuredLazyArray implements ArrayAccess, Countable, Js
     use LazyArrayTrait;
 
     /**
-     * @var array|string The structured array value.
+     * @var mixed[]|string The structured array value.
      */
     private array|string $value;
 
     /**
      * @param string $value The string retrieved value from the database that can be parsed into an array.
-     * @param ColumnInterface[] $columns The structured type columns that are used for value normalization and type
+     * @param array<string, ColumnInterface> $columns The structured type columns that are used for value normalization and type
      * casting.
-     *
-     * @psalm-param array<string, ColumnInterface> $columns
      */
     public function __construct(
         string $value,
@@ -48,14 +46,16 @@ abstract class AbstractStructuredLazyArray implements ArrayAccess, Countable, Js
      *
      * @param string $value The string retrieved value from the database that can be parsed into an array.
      *
-     * @return array|null The parsed array or `null` if the string value cannot be parsed.
+     * @return mixed[]|null The parsed array or `null` if the string value cannot be parsed.
      */
     abstract protected function parse(string $value): ?array;
 
     /**
      * Typecasts the structured values to PHP types according to the column schemas information.
      *
-     * @psalm-suppress MixedArrayTypeCoercion
+     * @param mixed[] $value
+     *
+     * @return mixed[]
      */
     protected function phpTypecast(array $value): array
     {
@@ -82,7 +82,7 @@ abstract class AbstractStructuredLazyArray implements ArrayAccess, Countable, Js
     /**
      * Prepares the value to be used as an array or throws an exception if it's impossible.
      *
-     * @psalm-assert array $this->value
+     * @phpstan-assert mixed[] $this->value
      */
     protected function prepareValue(): void
     {

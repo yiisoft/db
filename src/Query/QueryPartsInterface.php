@@ -16,19 +16,19 @@ use Yiisoft\Db\Expression\ExpressionInterface;
  *
  * {@see Query} uses these methods to build and manipulate SQL statements.
  *
- * @psalm-type SelectValue = array<array-key, ExpressionInterface|scalar>
- * @psalm-import-type ParamsType from ConnectionInterface
- * @psalm-import-type IndexBy from QueryInterface
- * @psalm-import-type JoinTable from QueryInterface
- * @psalm-import-type Join from QueryInterface
- * @psalm-import-type RawFrom from QueryInterface
+ * @phpstan-type SelectValue = array<array-key, ExpressionInterface|scalar>
+ * @phpstan-import-type ParamsType from ConnectionInterface
+ * @phpstan-import-type IndexBy from QueryInterface
+ * @phpstan-import-type JoinTable from QueryInterface
+ * @phpstan-import-type Join from QueryInterface
+ * @phpstan-import-type RawFrom from QueryInterface
  */
 interface QueryPartsInterface
 {
     /**
      * Adds more group-by columns to the existing ones.
      *
-     * @param array|ExpressionInterface|string $columns More columns to be grouped by.
+     * @param mixed[]|ExpressionInterface|string $columns More columns to be grouped by.
      * Columns can be specified in either a string (for example 'id, name') or an array (such as ['id', 'name']).
      * The method will automatically quote the column names unless a column has some parenthesis (which means the
      * column has a DB expression).
@@ -46,7 +46,7 @@ interface QueryPartsInterface
     /**
      * Adds more `ORDER BY` columns to the query.
      *
-     * @param array|ExpressionInterface|string $columns The columns (and the directions) to be ordered by.
+     * @param mixed[]|ExpressionInterface|string $columns The columns (and the directions) to be ordered by.
      * Columns can be specified in either a string (for example "id ASC, name DESC") or an array
      * (for example, `['id' => SORT_ASC, 'name' => SORT_DESC]`).
      * The method will automatically quote the column names unless a column has some parenthesis (which means the column
@@ -70,13 +70,11 @@ interface QueryPartsInterface
      * $query->addSelect(["*", "CONCAT(first_name, ' ', last_name) AS full_name"])->one();
      * ```
      *
-     * @param array|ExpressionInterface|scalar $columns The columns to add to the select.
+     * @param SelectValue|scalar|ExpressionInterface $columns The columns to add to the select.
      *
      * @see select() for more details about the format of this parameter.
      *
      * @since 2.0.0 `$columns` can be a scalar value or an array of scalar values.
-     *
-     * @psalm-param SelectValue|scalar|ExpressionInterface $columns
      */
     public function addSelect(array|bool|float|int|string|ExpressionInterface $columns): static;
 
@@ -120,7 +118,7 @@ interface QueryPartsInterface
      *
      * As a result, this method is best suited for building query conditions based on filter values entered by users.
      *
-     * @param array $condition The new `HAVING` condition.
+     * @param mixed[] $condition The new `HAVING` condition.
      * Please refer to {@see having()} on how to specify this parameter.
      *
      * @throws NotSupportedException If this query doesn't support filtering.
@@ -135,11 +133,9 @@ interface QueryPartsInterface
      *
      * The new condition and the existing one will be joined using the `AND` operator.
      *
-     * @param array|ExpressionInterface|string $condition The new HAVING condition.
+     * @param mixed[]|ExpressionInterface|string $condition The new HAVING condition.
      * Please refer to {@see where()} on how to specify this parameter.
-     * @param array $params The parameters (name => value) to be bound to the query.
-     *
-     * @psalm-param ParamsType $params
+     * @param ParamsType $params The parameters (name => value) to be bound to the query.
      *
      * @see having()
      * @see orHaving()
@@ -156,7 +152,7 @@ interface QueryPartsInterface
      *
      * As a result, this method is best suited for building query conditions based on filter values entered by users.
      *
-     * @param array $condition The new `WHERE` condition.
+     * @param mixed[] $condition The new `WHERE` condition.
      * Please refer to {@see where()} on how to specify this parameter.
      *
      * @throws NotSupportedException If this query doesn't support filtering.
@@ -171,11 +167,9 @@ interface QueryPartsInterface
      *
      * The new condition and the existing one will be joined using the `AND` operator.
      *
-     * @param array|ExpressionInterface|string $condition The new `WHERE` condition.
+     * @param mixed[]|ExpressionInterface|string $condition The new `WHERE` condition.
      * Please refer to {@see where()} on how to specify this parameter.
-     * @param array $params The parameters (name => value) to be bound to the query.
-     *
-     * @psalm-param ParamsType $params
+     * @param ParamsType $params The parameters (name => value) to be bound to the query.
      *
      * @see where()
      * @see orWhere()
@@ -209,7 +203,7 @@ interface QueryPartsInterface
      *
      * Note that unlike {@see having()}, you can't pass binding parameters to this method.
      *
-     * @param array $condition The conditions that should be in the `HAVING` part.
+     * @param mixed[] $condition The conditions that should be in the `HAVING` part.
      * See {@see having()} on how to specify this parameter.
      *
      * @throws NotSupportedException If this query doesn't support filtering.
@@ -242,7 +236,7 @@ interface QueryPartsInterface
      *
      * Note that unlike {@see where()}, you can't pass binding parameters to this method.
      *
-     * @param array $condition The conditions that should be in the `WHERE` part.
+     * @param mixed[] $condition The conditions that should be in the `WHERE` part.
      * {@see where()} On how to specify this parameter.
      *
      * @throws NotSupportedException If this query doesn't support filtering.
@@ -256,7 +250,7 @@ interface QueryPartsInterface
     /**
      * Sets the `FOR` part of the query.
      *
-     * @param array|string|null $value The value(s) to be set for the `FOR` part. This can be either a string (for
+     * @param string|list<string>|null $value The value(s) to be set for the `FOR` part. This can be either a string (for
      * example, `'UPDATE'`) or a list of strings (such as `['SHARE OF {{t1}}', 'UPDATE OF {{t2}}']`) specifying one or
      * several values. `null` means no `FOR` part.
      *
@@ -264,43 +258,37 @@ interface QueryPartsInterface
      *
      * @see addFor()
      * @see setFor()
-     *
-     * @psalm-param string|list<string>|null $value
      */
     public function for(string|array|null $value): static;
 
     /**
      * Adds more `FOR` parts to the existing ones.
      *
-     * @param array|string|null $value The value(s) to be set for the `FOR` part. This can be either a string (for
+     * @param string|list<string>|null $value The value(s) to be set for the `FOR` part. This can be either a string (for
      * example, `'UPDATE'`) or a list of strings (such as `['SHARE OF {{t1}}', 'UPDATE OF {{t2}}']`) specifying one or
      * several values. `null` means adding nothing.
      *
      * @see for()
      * @see setFor()
-     *
-     * @psalm-param string|list<string>|null $value
      */
     public function addFor(string|array|null $value): static;
 
     /**
      * Overwrites the `FOR` part of the query.
      *
-     * @param array|string|null $value The value(s) to be set for the `FOR` part. This can be either a string (for
+     * @param string|list<string>|null $value The value(s) to be set for the `FOR` part. This can be either a string (for
      * example, `'UPDATE'`) or a list of strings (such as `['SHARE OF {{t1}}', 'UPDATE OF {{t2}}']`) specifying one or
      * several values. `null` means no `FOR` part.
      *
      * @see for()
      * @see addFor()
-     *
-     * @psalm-param string|list<string>|null $value
      */
     public function setFor(string|array|null $value): static;
 
     /**
      * Sets the `FROM` part of the query.
      *
-     * @param array|ExpressionInterface|string $tables The table(s) to select from.
+     * @param RawFrom $tables The table(s) to select from.
      * This can be either a string (for example, `'user'`) or an array (such as `['user', 'profile']`) specifying one or
      * several table names.
      * Table names can contain schema prefixes (such as `'public.user'`) and/or table aliases (such as `'user u'`).
@@ -326,15 +314,13 @@ interface QueryPartsInterface
      * $subQuery = "(SELECT * FROM `user` WHERE `active` = 1)";
      * $query = (new \Yiisoft\Db\Query\Query)->from(['activeusers' => $subQuery]);
      * ```
-     *
-     * @psalm-param RawFrom $tables
      */
     public function from(array|ExpressionInterface|string $tables): static;
 
     /**
      * Sets the `GROUP BY` part of the query.
      *
-     * @param array|ExpressionInterface|string $columns The columns to be grouped by.
+     * @param mixed[]|ExpressionInterface|string $columns The columns to be grouped by.
      * Columns can be specified in either a string (for example "id, name") or an array (such as ['id', 'name']).
      * The method will automatically quote the column names unless a column has some parenthesis (which means the
      * column has a DB expression).
@@ -352,11 +338,9 @@ interface QueryPartsInterface
     /**
      * Initially sets the `HAVING` part of the query.
      *
-     * @param array|ExpressionInterface|string|null $condition The conditions to be put after `HAVING`.
+     * @param mixed[]|ExpressionInterface|string|null $condition The conditions to be put after `HAVING`.
      * Please refer to {@see where()} on how to specify this parameter.
-     * @param array $params The parameters (name => value) to bind to the query.
-     *
-     * @psalm-param ParamsType $params
+     * @param ParamsType $params The parameters (name => value) to bind to the query.
      *
      * @throws LogicException If `having` was set previously.
      *
@@ -368,10 +352,8 @@ interface QueryPartsInterface
     /**
      * Overwrites the `HAVING` part of the query.
      *
-     * @param array|ExpressionInterface|string|null $condition The conditions to be put after `HAVING`.
-     * @param array $params The parameters (name => value) to bind to the query.
-     *
-     * @psalm-param ParamsType $params
+     * @param mixed[]|ExpressionInterface|string|null $condition The conditions to be put after `HAVING`.
+     * @param ParamsType $params The parameters (name => value) to bind to the query.
      *
      * @see having()
      */
@@ -380,7 +362,7 @@ interface QueryPartsInterface
     /**
      * Sets the {@see indexBy} property.
      *
-     * @param Closure|string|null $column The name of the column by which the query results should be indexed by.
+     * @param IndexBy|null $column The name of the column by which the query results should be indexed by.
      * This can also be callable (for example, anonymous function) that returns the index value based on the given data.
      * The signature of the callable should be:
      *
@@ -390,15 +372,13 @@ interface QueryPartsInterface
      *     // return the index value corresponding to $data
      * }
      * ```
-     *
-     * @psalm-param IndexBy|null $column
      */
     public function indexBy(string|Closure|null $column): static;
 
     /**
      * Appends an `INNER JOIN` part to the query.
      *
-     * @param array|ExpressionInterface|string $table The table to be joined.
+     * @param JoinTable $table The table to be joined.
      * Use a string to represent the name of the table to be joined.
      * The table name can contain a schema prefix (such as 'public.user') and/or table alias (such as 'user u').
      * The method will automatically quote the table name unless it has some parenthesis (which means the table is
@@ -406,12 +386,9 @@ interface QueryPartsInterface
      * Use an array to represent joining with a sub-query. The array must contain only one element.
      * The value must be a {@see Query} object representing the sub-query while the corresponding key represents the
      * alias for the sub-query.
-     * @param array|ExpressionInterface|string $on The join condition that should appear in the ON part. Please refer to
+     * @param mixed[]|ExpressionInterface|string $on The join condition that should appear in the ON part. Please refer to
      * {@see join()} on how to specify this parameter.
-     * @param array $params The parameters (name => value) to bind to the query.
-     *
-     * @psalm-param JoinTable $table
-     * @psalm-param ParamsType $params
+     * @param ParamsType $params The parameters (name => value) to bind to the query.
      */
     public function innerJoin(
         array|ExpressionInterface|string $table,
@@ -425,7 +402,7 @@ interface QueryPartsInterface
      * The first parameter specifies what type of join it is.
      *
      * @param string $type The type of join, such as `INNER JOIN`, `LEFT JOIN`.
-     * @param array|ExpressionInterface|string $table The table to join.
+     * @param JoinTable $table The table to join.
      * Use a string to represent the name of the table to join.
      * The table name can contain a schema prefix (such as 'public.user') and/or table alias (e.g. 'user u').
      * The method will automatically quote the table name unless it has some parenthesis (which means the table is
@@ -433,13 +410,10 @@ interface QueryPartsInterface
      * Use an array to represent joining with a sub-query. The array must contain only one element.
      * The value must be a {@see Query} object representing the sub-query while the corresponding key represents the
      * alias for the sub-query.
-     * @param array|ExpressionInterface|string $on The join condition that should appear in the ON part. Please refer to
+     * @param mixed[]|ExpressionInterface|string $on The join condition that should appear in the ON part. Please refer to
      * {@see where()} on how to specify this parameter. Keys and values of an associative array are treated as column names
      * and will be quoted before being used in an SQL query.
-     * @param array $params The parameters (name => value) to bind to the query.
-     *
-     * @psalm-param JoinTable $table
-     * @psalm-param ParamsType $params
+     * @param ParamsType $params The parameters (name => value) to bind to the query.
      */
     public function join(
         string $type,
@@ -451,7 +425,7 @@ interface QueryPartsInterface
     /**
      * Appends a `LEFT OUTER JOIN` part to the query.
      *
-     * @param array|ExpressionInterface|string $table The table to join.
+     * @param JoinTable $table The table to join.
      * Use a string to represent the name of the table to join.
      * The table name can contain a schema prefix (such as 'public.user') and/or table alias (such as 'user u').
      * The method will automatically quote the table name unless it has some parenthesis (which means the table is
@@ -459,12 +433,9 @@ interface QueryPartsInterface
      * Use an array to represent joining with a sub-query. The array must contain only one element.
      * The value must be a {@see Query} object representing the sub-query while the corresponding key represents the
      * alias for the sub-query.
-     * @param array|ExpressionInterface|string $on The join condition that should appear in the ON part. Please refer to
+     * @param mixed[]|ExpressionInterface|string $on The join condition that should appear in the ON part. Please refer to
      * {@see join()} on how to specify this parameter.
-     * @param array $params The parameters (name => value) to bind to the query.
-     *
-     * @psalm-param JoinTable $table
-     * @psalm-param ParamsType $params
+     * @param ParamsType $params The parameters (name => value) to bind to the query.
      */
     public function leftJoin(
         array|ExpressionInterface|string $table,
@@ -489,7 +460,7 @@ interface QueryPartsInterface
     /**
      * Sets the `ORDER BY` part of the query.
      *
-     * @param array|ExpressionInterface|string $columns The columns (and the directions) to be ordered by.
+     * @param mixed[]|ExpressionInterface|string $columns The columns (and the directions) to be ordered by.
      * Columns can be specified in either a string (for example `"id ASC, name DESC"`) or an array
      * (such as `['id' => SORT_ASC, 'name' => SORT_DESC]`).
      * The method will automatically quote the column names unless a column has some parenthesis
@@ -512,7 +483,7 @@ interface QueryPartsInterface
      * {@see Query::isEmpty()}. As a result, this method is best suited for building query conditions based on filter
      * values entered by users.
      *
-     * @param array $condition The new `WHERE` condition. Please refer to {@see where()} on how to specify this parameter.
+     * @param mixed[] $condition The new `WHERE` condition. Please refer to {@see where()} on how to specify this parameter.
      *
      * @throws NotSupportedException
      *
@@ -530,7 +501,7 @@ interface QueryPartsInterface
      * {@see Query::isEmpty()}. As a result, this method is best suited for building query conditions based on filter
      * values entered by users.
      *
-     * @param array $condition The new `HAVING` condition. Please refer to {@see having()} on how to specify this
+     * @param mixed[] $condition The new `HAVING` condition. Please refer to {@see having()} on how to specify this
      * parameter.
      *
      * @throws NotSupportedException
@@ -545,11 +516,9 @@ interface QueryPartsInterface
      *
      * The new condition and the existing one will be joined using the `OR` operator.
      *
-     * @param array|ExpressionInterface|string $condition The new `HAVING` condition.
+     * @param mixed[]|ExpressionInterface|string $condition The new `HAVING` condition.
      * Please refer to {@see where()} on how to specify this parameter.
-     * @param array $params The parameters (name => value) to bind to the query.
-     *
-     * @psalm-param ParamsType $params
+     * @param ParamsType $params The parameters (name => value) to bind to the query.
      *
      * @see having()
      * @see andHaving()
@@ -561,11 +530,9 @@ interface QueryPartsInterface
      *
      * The new condition and the existing one will be joined using the `OR` operator.
      *
-     * @param array|ExpressionInterface|string $condition The new `WHERE` condition.
+     * @param mixed[]|ExpressionInterface|string $condition The new `WHERE` condition.
      * Please refer to {@see where()} on how to specify this parameter.
-     * @param array $params The parameters (name => value) to bind to the query.
-     *
-     * @psalm-param ParamsType $params
+     * @param ParamsType $params The parameters (name => value) to bind to the query.
      *
      * @see where()
      * @see andWhere()
@@ -575,7 +542,7 @@ interface QueryPartsInterface
     /**
      * Appends a `RIGHT OUTER JOIN` part to the query.
      *
-     * @param array|ExpressionInterface|string $table The table to be joined.
+     * @param JoinTable $table The table to be joined.
      * Use a string to represent the name of the table to be joined.
      * The table name can contain a schema prefix (such as `public.user`) and/or table alias (such as `user u`).
      * The method will automatically quote the table name unless it has some parenthesis (which means the table is
@@ -583,12 +550,9 @@ interface QueryPartsInterface
      * Use an array to represent joining with a sub-query. The array must contain only one element.
      * The value must be a {@see Query} object representing the sub-query while the corresponding key represents the
      * alias for the sub-query.
-     * @param array|ExpressionInterface|string $on The join condition that should appear in the ON part.
+     * @param mixed[]|ExpressionInterface|string $on The join condition that should appear in the ON part.
      * Please refer to {@see join()} on how to specify this parameter.
-     * @param array $params The parameters (name => value) to be bound to the query.
-     *
-     * @psalm-param JoinTable $table
-     * @psalm-param ParamsType $params
+     * @param ParamsType $params The parameters (name => value) to be bound to the query.
      */
     public function rightJoin(
         array|ExpressionInterface|string $table,
@@ -599,7 +563,7 @@ interface QueryPartsInterface
     /**
      * Sets the `SELECT` part of the query.
      *
-     * @param array|ExpressionInterface|scalar $columns The columns to be selected.
+     * @param SelectValue|scalar|ExpressionInterface $columns The columns to be selected.
      * Columns can be specified in either a string (for example `id, name`) or an array (such as `['id', 'name']`).
      * Columns can be prefixed with table names (such as `user.id`) and/or contain column aliases
      * (for example `user.id AS user_id`).
@@ -615,8 +579,6 @@ interface QueryPartsInterface
      *
      * @since 2.0.0 `$columns` can be a scalar value or an array of scalar values.
      * For example, `$query->select(1)` will be converted to `SELECT 1`.
-     *
-     * @psalm-param SelectValue|scalar|ExpressionInterface $columns
      */
     public function select(array|bool|float|int|string|ExpressionInterface $columns, ?string $option = null): static;
 
@@ -631,7 +593,7 @@ interface QueryPartsInterface
     /**
      * Specify the joins for a `SELECT` statement in a database query.
      *
-     * @param array $value The joins to perform in the query. The format is the following:
+     * @param list<Join> $value The joins to perform in the query. The format is the following:
      *
      * ```
      * [
@@ -639,15 +601,13 @@ interface QueryPartsInterface
      *     ['LEFT JOIN', 'table3', 'table1.id = table3.id'],
      * ]
      * ```
-     *
-     * @psalm-param list<Join> $value
      */
     public function setJoins(array $value): static;
 
     /**
      * Specify queries for a `SELECT` statement that are combined with `UNION`s.
      *
-     * @param array $value The queries to union such as `['SELECT * FROM table1', 'SELECT * FROM table2']`.
+     * @param mixed[] $value The queries to union such as `['SELECT * FROM table1', 'SELECT * FROM table2']`.
      */
     public function setUnions(array $value): static;
 
@@ -746,10 +706,8 @@ interface QueryPartsInterface
      * **Note that this method will override any existing `WHERE` condition. You might want to use {@see andWhere()}
      * or {@see orWhere()} instead.**
      *
-     * @param array|ExpressionInterface|string|null $condition The conditions to put in the `WHERE` part.
-     * @param array $params The parameters (name => value) to bind to the query.
-     *
-     * @psalm-param ParamsType $params
+     * @param mixed[]|ExpressionInterface|string|null $condition The conditions to put in the `WHERE` part.
+     * @param ParamsType $params The parameters (name => value) to bind to the query.
      *
      * @throws LogicException If `where` was set previously.
      *
@@ -761,10 +719,8 @@ interface QueryPartsInterface
     /**
      * Overwrites the `WHERE` part of the query.
      *
-     * @param array|ExpressionInterface|string|null $condition The conditions to put in the `WHERE` part.
-     * @param array $params The parameters (name => value) to bind to the query.
-     *
-     * @psalm-param ParamsType $params
+     * @param mixed[]|ExpressionInterface|string|null $condition The conditions to put in the `WHERE` part.
+     * @param ParamsType $params The parameters (name => value) to bind to the query.
      *
      * @see where()
      */

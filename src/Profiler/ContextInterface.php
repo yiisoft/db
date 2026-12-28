@@ -14,5 +14,8 @@ interface ContextInterface
      */
     public function getType(): string;
 
+    /**
+     * @return mixed[]
+     */
     public function asArray(): array;
 }

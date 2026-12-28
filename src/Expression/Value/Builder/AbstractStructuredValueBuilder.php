@@ -21,6 +21,7 @@ use function is_string;
  * Abstract expression builder for {@see StructuredValue}.
  *
  * @implements ExpressionBuilderInterface<StructuredValue>
+  * @phpstan-import-type ParamsType from \Yiisoft\Db\Connection\ConnectionInterface
  */
 abstract class AbstractStructuredValueBuilder implements ExpressionBuilderInterface
 {
@@ -30,7 +31,7 @@ abstract class AbstractStructuredValueBuilder implements ExpressionBuilderInterf
      * The method builds the raw SQL from the `$expression` that won't be additionally escaped or quoted.
      *
      * @param StructuredValue $expression The expression to build.
-     * @param array $params The binding parameters.
+     * @param ParamsType $params The binding parameters.
      *
      * @return string The raw SQL that won't be additionally escaped or quoted.
      */
@@ -62,7 +63,7 @@ abstract class AbstractStructuredValueBuilder implements ExpressionBuilderInterf
      *
      * @param string $value The valid SQL string representation of the structured value.
      * @param StructuredValue $expression The structured expression.
-     * @param array $params The binding parameters.
+     * @param ParamsType $params The binding parameters.
      *
      * @return string The SQL expression representing the structured value.
      */
@@ -77,7 +78,7 @@ abstract class AbstractStructuredValueBuilder implements ExpressionBuilderInterf
      *
      * @param QueryInterface $query The sub-query object.
      * @param StructuredValue $expression The structured expression.
-     * @param array $params The binding parameters.
+     * @param ParamsType $params The binding parameters.
      *
      * @return string The sub-query SQL expression representing a structured value.
      */
@@ -90,9 +91,9 @@ abstract class AbstractStructuredValueBuilder implements ExpressionBuilderInterf
     /**
      * Builds an SQL expression for a structured value.
      *
-     * @param array|object $value The structured value.
+     * @param mixed[]|object $value The structured value.
      * @param StructuredValue $expression The structured expression.
-     * @param array $params The binding parameters.
+     * @param ParamsType $params The binding parameters.
      *
      * @return string The SQL expression representing the structured value.
      */
@@ -107,7 +108,7 @@ abstract class AbstractStructuredValueBuilder implements ExpressionBuilderInterf
      *
      * @param LazyArrayInterface $value The lazy array value.
      *
-     * @return array|string The value of the lazy array.
+     * @return mixed[]|string The value of the lazy array.
      */
     abstract protected function getLazyArrayValue(LazyArrayInterface $value): array|string;
 
@@ -121,8 +122,10 @@ abstract class AbstractStructuredValueBuilder implements ExpressionBuilderInterf
      *
      * If the structured type columns are not specified it will only convert the object to an array.
      *
-     * @param array|object $value The structured type value.
+     * @param mixed[]|object $value The structured type value.
      * @param StructuredValue $expression The structured expression.
+     *
+     * @return mixed[]
      */
     protected function prepareValues(array|object $value, StructuredValue $expression): array
     {

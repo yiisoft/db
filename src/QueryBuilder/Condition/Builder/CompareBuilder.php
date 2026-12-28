@@ -21,6 +21,7 @@ use Yiisoft\Db\QueryBuilder\QueryBuilderInterface;
  * or {@see LessThanOrEqual} into SQL expressions.
  *
  * @implements ExpressionBuilderInterface<Equals|NotEquals|GreaterThan|GreaterThanOrEqual|LessThan|LessThanOrEqual>
+ * @phpstan-import-type ParamsType from \Yiisoft\Db\Connection\ConnectionInterface
  */
 class CompareBuilder implements ExpressionBuilderInterface
 {
@@ -55,6 +56,7 @@ class CompareBuilder implements ExpressionBuilderInterface
 
     /**
      * @throws NotSupportedException
+     * @param ParamsType $params The binding parameters.
      */
     private function prepareColumn(string|ExpressionInterface $column, array &$params): string
     {
@@ -65,6 +67,9 @@ class CompareBuilder implements ExpressionBuilderInterface
         return $this->queryBuilder->getQuoter()->quoteColumnName($column);
     }
 
+    /**
+     * @param ParamsType $params The binding parameters.
+     */
     private function prepareValue(mixed $value, array &$params): ?string
     {
         if ($value === null) {
@@ -74,6 +79,9 @@ class CompareBuilder implements ExpressionBuilderInterface
         return $this->queryBuilder->buildValue($value, $params);
     }
 
+    /**
+     * @param Equals|NotEquals|GreaterThan|GreaterThanOrEqual|LessThan|LessThanOrEqual $expression
+     */
     private function getOperator(AbstractCompare $expression): string
     {
         return match ($expression::class) {

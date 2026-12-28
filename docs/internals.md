@@ -109,10 +109,10 @@ make mutation
 
 ### Static analysis
 
-The code is statically analyzed with [Psalm](https://psalm.dev/). To run static analysis:
+The code is statically analyzed with [PHPStan](https://phpstan.org/). To run static analysis:
 
 ```shell
-make static-analysis
+./vendor/bin/phpstan
 ```
 
 ### Code style

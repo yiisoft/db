@@ -26,37 +26,35 @@ use const PHP_INT_SIZE;
 /**
  * The default implementation of the {@see ColumnFactoryInterface}.
  *
- * @psalm-import-type ColumnInfo from ColumnFactoryInterface
+ * @phpstan-import-type ColumnInfo from ColumnFactoryInterface
  *
- * @psalm-type ColumnClassNameDefinition = class-string<ColumnInterface>|Closure(ColumnType::*, ColumnInfo): (class-string<ColumnInterface>|null)
- * @psalm-type ColumnClassMap = array<ColumnType::*, ColumnClassNameDefinition>
- * @psalm-type TypeMap = array<string, ColumnType::*|Closure(string, ColumnInfo): (ColumnType::*|null)>
+ * @phpstan-type ColumnClassNameDefinition = class-string<ColumnInterface>|Closure(ColumnType::*, ColumnInfo): (class-string<ColumnInterface>|null)
+ * @phpstan-type ColumnClassMap = array<ColumnType::*, ColumnClassNameDefinition>
+ * @phpstan-type TypeMap = array<string, ColumnType::*|Closure(string, ColumnInfo): (ColumnType::*|null)>
  */
 abstract class AbstractColumnFactory implements ColumnFactoryInterface
 {
     /**
-     * @var string[] The mapping from physical column types (keys) to abstract column types (values).
-     *
-     * @psalm-var array<string, ColumnType::*>
+     * @var array<string, ColumnType::*> The mapping from physical column types (keys) to abstract column types (values).
      */
     protected const TYPE_MAP = [];
 
     /**
-     * @psalm-var ColumnClassMap
+     * @var ColumnClassMap
      */
     protected readonly array $classMap;
 
     /**
-     * @psalm-var array<ColumnType::*, array>
+     * @var array<ColumnType::*, mixed[]>
      */
     protected readonly array $classDefaults;
 
     /**
-     * @param array $map The mapping from physical column types to abstract column types. Where array keys
+     * @param TypeMap $map The mapping from physical column types to abstract column types. Where array keys
      * are physical column types and values are corresponding abstract column types or PHP callable with the following
      * signature: `function (string $dbType, array &$info): string|null`. The callable should return the abstract type
      * based on the physical type and the column information or `null` if the abstract type cannot be determined.
-     * @param array $definitions Definitions of column classes that implement the abstract column types.
+     * @param array<ColumnType::*, ColumnClassNameDefinition|(array{0?:ColumnClassNameDefinition, ...})> $definitions Definitions of column classes that implement the abstract column types.
      * Keys are abstract column types represented by {@see ColumnType::*}.
      * Values can be:
      *  - a string specifying the class name that implements {@see ColumnInterface}.
@@ -91,9 +89,6 @@ abstract class AbstractColumnFactory implements ColumnFactoryInterface
      *
      * $columnFactory = new ColumnFactory($map, $definitions);
      * ```
-     *
-     * @psalm-param TypeMap $map
-     * @psalm-param array<ColumnType::*, ColumnClassNameDefinition|(array{0?:ColumnClassNameDefinition, ...})> $definitions
      */
     public function __construct(
         protected array $map = [],
@@ -114,14 +109,14 @@ abstract class AbstractColumnFactory implements ColumnFactoryInterface
             }
             $classMap[$type] = $value;
         }
-        $this->classMap = $classMap;
+        $this->classMap = $classMap; // @phpstan-ignore assign.propertyType
         $this->classDefaults = $classDefaults;
     }
 
     public function fromDbType(string $dbType, array $info = []): ColumnInterface
     {
         $info['dbType'] = $dbType;
-        /** @psalm-var ColumnType::* $type */
+        /** @var ColumnType::* $type */
         $type = $info['type']
             ?? $this->mapType($this->map, $dbType, $info)
             ?? $this->getType($dbType, $info);
@@ -142,6 +137,7 @@ abstract class AbstractColumnFactory implements ColumnFactoryInterface
         $type = $definitionInfo['type'] ?? '';
         unset($definitionInfo['type']);
 
+        /** @var ColumnInfo $info */
         $info = array_merge($info, $definitionInfo);
         $info['source'] ??= ColumnInfoSource::DEFINITION;
 
@@ -169,7 +165,7 @@ abstract class AbstractColumnFactory implements ColumnFactoryInterface
             $info['unsigned'] = true;
         }
 
-        $type = match ($pseudoType) {
+        $type = match ($pseudoType) { // @phpstan-ignore match.unhandled
             PseudoType::PK => ColumnType::INTEGER,
             PseudoType::UPK => ColumnType::INTEGER,
             PseudoType::BIGPK => ColumnType::BIGINT,
@@ -189,16 +185,14 @@ abstract class AbstractColumnFactory implements ColumnFactoryInterface
         if ($type === ColumnType::ARRAY || !empty($info['dimension'])) {
             if (empty($info['column'])) {
                 if (!empty($info['dbType']) && $info['dbType'] !== ColumnType::ARRAY) {
-                    /** @psalm-suppress ArgumentTypeCoercion */
                     $info['column'] = $this->fromDbType(
                         $info['dbType'],
-                        array_diff_key($info, ['dimension' => 1, 'defaultValueRaw' => 1]),
+                        array_diff_key($info, ['dimension' => 1, 'defaultValueRaw' => 1]), // @phpstan-ignore argument.type
                     );
                 } elseif ($type !== ColumnType::ARRAY) {
-                    /** @psalm-suppress ArgumentTypeCoercion */
                     $info['column'] = $this->fromType(
                         $type,
-                        array_diff_key($info, ['dimension' => 1, 'defaultValueRaw' => 1]),
+                        array_diff_key($info, ['dimension' => 1, 'defaultValueRaw' => 1]), // @phpstan-ignore argument.type
                     );
                 }
             }
@@ -206,7 +200,7 @@ abstract class AbstractColumnFactory implements ColumnFactoryInterface
             $columnType = $type = ColumnType::ARRAY;
         }
 
-        /** @psalm-var class-string<ColumnInterface> $columnClass */
+        /** @var class-string<ColumnInterface> $columnClass */
         $columnClass = $this->mapType($this->classMap, $type, $info)
             ?? $this->getColumnClass($type, $info);
 
@@ -229,8 +223,8 @@ abstract class AbstractColumnFactory implements ColumnFactoryInterface
     }
 
     /**
-     * @psalm-param ColumnInfo $info
-     * @psalm-return class-string<ColumnInterface>
+     * @param ColumnInfo $info
+     * @return class-string<ColumnInterface>
      */
     protected function getColumnClass(string $type, array $info = []): string
     {
@@ -267,12 +261,9 @@ abstract class AbstractColumnFactory implements ColumnFactoryInterface
      * Get the abstract database type for a database column type.
      *
      * @param string $dbType The database column type.
-     * @param array $info The column information.
+     * @param ColumnInfo $info The column information.
      *
-     * @return string The abstract database type.
-     *
-     * @psalm-param ColumnInfo $info
-     * @psalm-return ColumnType::*
+     * @return ColumnType::* The abstract database type.
      */
     protected function getType(string $dbType, array $info = []): string
     {
@@ -349,14 +340,11 @@ abstract class AbstractColumnFactory implements ColumnFactoryInterface
     /**
      * Maps a type to a value using a mapping array.
      *
-     * @param array $map The mapping array.
+     * @param mixed[] $map The mapping array.
      * @param string $type The type to map.
-     * @param array $info The column information.
+     * @param ColumnInfo $info The column information.
      *
      * @return string|null The mapped value or `null` if the type is not corresponding to any value.
-     *
-     * @psalm-param ColumnInfo $info
-     * @psalm-assert ColumnInfo $info
      */
     protected function mapType(array $map, string $type, array &$info = []): ?string
     {

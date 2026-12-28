@@ -21,6 +21,7 @@ use function reset;
  * Build an object of {@see AndX} or {@see OrX} into SQL expressions.
  *
  * @implements ExpressionBuilderInterface<AndX|OrX>
+ * @phpstan-import-type ParamsType from \Yiisoft\Db\Connection\ConnectionInterface
  */
 final class LogicalBuilder implements ExpressionBuilderInterface
 {
@@ -60,8 +61,9 @@ final class LogicalBuilder implements ExpressionBuilderInterface
      * @throws InvalidArgumentException
      * @throws NotSupportedException
      *
-     * @psalm-param array<array|ExpressionInterface|scalar> $expressions
-     * @psalm-return list<scalar>
+     * @param array<mixed[]|ExpressionInterface|scalar> $expressions
+     * @return list<scalar>
+     * @param ParamsType $params The binding parameters.
      */
     private function buildExpressions(array $expressions, array &$params = []): array
     {

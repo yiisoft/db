@@ -27,7 +27,7 @@ jobs:
     strategy:
       matrix:
         php:
-          - 8.5
+          - 8.6
 
         oracle:
           - 18
@@ -41,6 +41,8 @@ jobs:
           - php: 8.3
             oracle: 21
           - php: 8.4
+            oracle: 21
+          - php: 8.5
             oracle: 21
 
     uses: yiisoft/actions/.github/workflows/db-oracle.yml@master

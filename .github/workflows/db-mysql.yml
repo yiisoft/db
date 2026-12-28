@@ -27,7 +27,7 @@ jobs:
     strategy:
       matrix:
         php:
-          - 8.5
+          - 8.6
         mysql:
           - 5.7
           - latest
@@ -39,6 +39,8 @@ jobs:
           - php: 8.3
             mysql: 9
           - php: 8.4
+            mysql: 9
+          - php: 8.5
             mysql: 9
 
     uses: yiisoft/actions/.github/workflows/db-mysql.yml@master

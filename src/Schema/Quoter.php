@@ -34,12 +34,12 @@ use function substr;
  * It's also used by {@see AbstractCommand} to quote names in SQL statements before passing them to
  * database servers.
  */
-class Quoter implements QuoterInterface
+class Quoter implements QuoterInterface, IdentifierQuoterInterface
 {
     public function __construct(
-        /** @psalm-var string[]|string */
+        /** @var string[]|string */
         private readonly array|string $columnQuoteCharacter,
-        /** @psalm-var string[]|string */
+        /** @var string[]|string */
         private readonly array|string $tableQuoteCharacter,
         private string $tablePrefix = '',
     ) {}
@@ -51,7 +51,7 @@ class Quoter implements QuoterInterface
         ~^\s*((?:['"`\[]|{{).*?(?:['"`\]]|}})|\(.*?\)|.*?)(?:\s+(?:as\s+)?((?:['"`\[]|{{).*?(?:['"`\]]|}})|.*?))?\s*$~iux
         PATTERN;
 
-        /** @psalm-var array<array-key, ExpressionInterface|string> $tableNames */
+        /** @var array<array-key, ExpressionInterface|string> $tableNames */
         foreach ($tableNames as $alias => $tableName) {
             if (is_string($tableName) && !is_string($alias)) {
                 if (preg_match($pattern, $tableName, $matches)) {
@@ -95,7 +95,7 @@ class Quoter implements QuoterInterface
         return $name;
     }
 
-    /** @psalm-return array{schemaName?: string, name: string} */
+    /** @return array{schemaName?: string, name: string} */
     public function getTableNameParts(string $name): array
     {
         $parts = array_reverse(array_slice(explode('.', $name), -2, 2));
@@ -151,6 +151,27 @@ class Quoter implements QuoterInterface
         }
 
         return $prefix . $this->quoteSimpleColumnName($name);
+    }
+
+    public function quoteIdentifier(string $part, string ...$parts): string
+    {
+        if (is_string($this->columnQuoteCharacter)) {
+            $startingCharacter = $endingCharacter = $this->columnQuoteCharacter;
+        } else {
+            [$startingCharacter, $endingCharacter] = $this->columnQuoteCharacter;
+        }
+
+        $escapedEndingCharacter = $endingCharacter . $endingCharacter;
+
+        return implode(
+            '.',
+            array_map(
+                static fn(string $name): string => $startingCharacter
+                    . str_replace($endingCharacter, $escapedEndingCharacter, $name)
+                    . $endingCharacter,
+                [$part, ...$parts],
+            ),
+        );
     }
 
     public function quoteSimpleColumnName(string $name): string

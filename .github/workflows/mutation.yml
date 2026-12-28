@@ -25,3 +25,5 @@ concurrency:
 jobs:
   tests:
     uses: yiisoft/actions/.github/workflows/db-mutation.yml@master
+    with:
+      php: '8.6'

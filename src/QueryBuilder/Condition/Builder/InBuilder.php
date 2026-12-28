@@ -30,6 +30,7 @@ use function str_contains;
  * Build an object of {@see In} or {@see NotIn} into SQL expressions.
  *
  * @implements ExpressionBuilderInterface<In|NotIn>
+ * @phpstan-import-type ParamsType from \Yiisoft\Db\Connection\ConnectionInterface
  */
 class InBuilder implements ExpressionBuilderInterface
 {
@@ -48,6 +49,7 @@ class InBuilder implements ExpressionBuilderInterface
         $column = $expression->column instanceof Traversable
             ? iterator_to_array($expression->column)
             : $expression->column;
+        /** @var array<string|ExpressionInterface>|string|ExpressionInterface $column */
         $operator = match ($expression::class) {
             In::class => 'IN',
             NotIn::class => 'NOT IN',
@@ -111,9 +113,12 @@ class InBuilder implements ExpressionBuilderInterface
     /**
      * Builds `$values` to use in condition.
      *
+     * @param iterable<mixed> $values
+     * @param ParamsType $params The binding parameters.
+     *
      * @throws InvalidArgumentException
      *
-     * @psalm-return string[]
+     * @return string[]
      */
     protected function buildValues(string $column, iterable $values, array &$params = []): array
     {
@@ -139,7 +144,8 @@ class InBuilder implements ExpressionBuilderInterface
      *
      * @throws NotSupportedException
      *
-     * @psalm-param array<string|ExpressionInterface>|string $columns
+     * @param array<string|ExpressionInterface>|string $columns
+     * @param ParamsType $params The binding parameters.
      */
     protected function buildSubqueryInCondition(
         string $operator,
@@ -176,7 +182,9 @@ class InBuilder implements ExpressionBuilderInterface
      * @throws InvalidArgumentException
      * @throws NotSupportedException
      *
-     * @psalm-param array<string|ExpressionInterface> $columns
+     * @param array<string|ExpressionInterface> $columns
+     * @param iterable<mixed> $values
+     * @param ParamsType $params The binding parameters.
      */
     protected function buildCompositeInCondition(
         ?string $operator,
@@ -234,6 +242,11 @@ class InBuilder implements ExpressionBuilderInterface
         return sprintf('%s IS NOT NULL', $column);
     }
 
+    /**
+     * @param Traversable<array-key, mixed> $traversableObject
+     *
+     * @return mixed[]
+     */
     protected function getRawValuesFromTraversableObject(Traversable $traversableObject): array
     {
         $rawValues = [];

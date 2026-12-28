@@ -10,6 +10,9 @@ final class CommandContext extends AbstractContext
     private const SQL = 'sql';
     private const PARAMS = 'params';
 
+    /**
+     * @param mixed[] $params
+     */
     public function __construct(
         private readonly string $method,
         private readonly string $logContext,

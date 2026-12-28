@@ -5,21 +5,35 @@
 - Chg #1175: Remove `getSchemaChecks()`, `getSchemaDefaultValues()`, `getSchemaIndexes()`, `getSchemaPrimaryKeys()`
   and `getSchemaUniques()` methods from `ConstraintSchemaInterface` and `AbstractSchema` (@KalimeroMK)
 
-## 2.0.2 under development
+## 2.1.2 under development
 
+- Enh #1215: Throw `NotSupportedException` in `AbstractPdoCommand::getQueryMode()` for unsupported query modes (@vjik)
+
+## 2.1.1 December 26, 2026
+
+- Chg #1213: Replace Psalm with PHPStan (@vjik)
+- Enh #1214: Add PHP 8.6 support (@vjik)
+- Bug #1210: Replace every occurrence of named placeholders in `AbstractCommand::getRawSql()` and
+  `AbstractQueryBuilder::replacePlaceholders()`, including SQL with unterminated trailing comments (@samdark)
+
+## 2.1.0 October 20, 2026
+
+- New #1152: Add `UuidValue` expression that represents a UUID value independently of DBMS (@KalimeroMK)
+- New #1178: Support `UnitEnum` enums as column values (@Tigrov)
+- New #1204, #1207: Add `Identifier` expression for strict identifier quoting (@vjik)
+- New #1204: Add `IdentifierQuoterInterface` and implement it in `Quoter` (@vjik)
 - New #868: Add `SerializationFailureException` that is thrown when a transaction fails with SQLSTATE code 40001
   (@KalimeroMK)
+- Enh #1152: Improve the exception message of `DbUuidHelper::toUuid()` when the value isn't a valid UUID (@KalimeroMK)
 - Enh #1172: Refactor `Query::queryScalar()` to use a cloned `Query` object (@darkspock)
-- New #1178: Support `UnitEnum` enums as column values (@Tigrov)
-- Bug #1176: Index the result of `AbstractSchema::getSchemaMetadata()` by table name, so `getSchemaChecks()`,
-  `getSchemaDefaultValues()`, `getSchemaForeignKeys()`, `getSchemaIndexes()`, `getSchemaPrimaryKeys()`,
-  `getSchemaUniques()` and `getTableSchemas()` expose the table each item belongs to (@KalimeroMK)
-- New #1152: Add `UuidValue` expression that represents a UUID value independently of DBMS (@KalimeroMK)
-- Enh #1152: Improve the exception message of `DbUuidHelper::toUuid()` when the value isn't a valid UUID
-  (@KalimeroMK)
 - Enh #1201: Make `$psrCache` parameter of `SchemaCache` constructor and `$schemaCache` parameter of
   `AbstractSchema` and `AbstractPdoConnection` constructors optional, remove `psr/simple-cache-implementation` from
   `require` in `composer.json` (@vjik)
+- Bug #1176: Index the result of `AbstractSchema::getSchemaMetadata()` by table name, so `getSchemaChecks()`,
+  `getSchemaDefaultValues()`, `getSchemaForeignKeys()`, `getSchemaIndexes()`, `getSchemaPrimaryKeys()`,
+  `getSchemaUniques()` and `getTableSchemas()` expose the table each item belongs to (@KalimeroMK)
+- Bug #1202: Fix `ColumnDefinitionParser` to parse an unquoted `DEFAULT NULL` as SQL `NULL` instead of the string
+  `'NULL'` (@Lugat)
 
 ## 2.0.1 February 09, 2026
 

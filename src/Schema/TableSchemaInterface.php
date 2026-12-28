@@ -36,8 +36,7 @@ interface TableSchemaInterface
     /**
      * Set metadata for multiple columns.
      *
-     * @param ColumnInterface[] $columns The columns metadata indexed by column names.
-     * @psalm-param array<string, ColumnInterface> $columns
+     * @param array<string, ColumnInterface> $columns The columns metadata indexed by column names.
      */
     public function columns(array $columns): static;
 
@@ -85,10 +84,8 @@ interface TableSchemaInterface
     public function getColumnNames(): array;
 
     /**
-     * @return ColumnInterface[] The column metadata of this table.
+     * @return array<string, ColumnInterface> The column metadata of this table.
      * Array of {@see ColumnInterface} objects indexed by column names.
-     *
-     * @psalm-return array<string, ColumnInterface>
      */
     public function getColumns(): array;
 
@@ -139,9 +136,7 @@ interface TableSchemaInterface
     public function getOptions(): array;
 
     /**
-     * @return string[] The primary key column names.
-     *
-     * @psalm-return list<string>
+     * @return list<string> The primary key column names.
      */
     public function getPrimaryKey(): array;
 

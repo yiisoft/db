@@ -23,10 +23,8 @@ interface ConstraintSchemaInterface
      * @param bool $refresh Whether to fetch the latest available table schemas. If this is `false`, cached data may be
      * returned if available.
      *
-     * @return ForeignKey[][] The foreign keys for all tables in the database, indexed by the name of the table the
+     * @return array<string, ForeignKey[]> The foreign keys for all tables in the database, indexed by the name of the table the
      * foreign keys belong to.
-     *
-     * @psalm-return array<string, ForeignKey[]>
      */
     public function getSchemaForeignKeys(string $schema = '', bool $refresh = false): array;
 

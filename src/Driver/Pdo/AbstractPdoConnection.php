@@ -162,6 +162,7 @@ abstract class AbstractPdoConnection extends AbstractConnection implements PdoCo
     public function getLastInsertId(?string $sequenceName = null): string
     {
         if ($this->pdo !== null) {
+            /** @var string */
             return $this->pdo->lastInsertID($sequenceName ?? null);
         }
 

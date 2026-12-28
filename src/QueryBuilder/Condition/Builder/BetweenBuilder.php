@@ -15,6 +15,7 @@ use Yiisoft\Db\QueryBuilder\QueryBuilderInterface;
  * Build an object of {@see Between} or {@see NotBetween} into SQL expressions.
  *
  * @implements ExpressionBuilderInterface<Between|NotBetween>
+ * @phpstan-import-type ParamsType from \Yiisoft\Db\Connection\ConnectionInterface
  */
 class BetweenBuilder implements ExpressionBuilderInterface
 {
@@ -47,6 +48,7 @@ class BetweenBuilder implements ExpressionBuilderInterface
      * Attaches `$value` to `$params` array and return placeholder.
      *
      * @throws NotSupportedException
+     * @param ParamsType $params The binding parameters.
      */
     protected function createPlaceholder(mixed $value, array &$params): string
     {

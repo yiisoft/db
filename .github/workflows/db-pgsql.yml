@@ -27,7 +27,7 @@ jobs:
     strategy:
       matrix:
         php:
-          - 8.5
+          - 8.6
 
         pgsql:
           - 9
@@ -49,6 +49,8 @@ jobs:
           - php: 8.3
             pgsql: 18
           - php: 8.4
+            pgsql: 18
+          - php: 8.5
             pgsql: 18
 
     uses: yiisoft/actions/.github/workflows/db-pgsql.yml@master

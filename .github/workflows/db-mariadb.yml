@@ -27,7 +27,7 @@ jobs:
     strategy:
       matrix:
         php:
-          - 8.5
+          - 8.6
 
         mariadb:
           - 10.4
@@ -46,6 +46,8 @@ jobs:
           - php: 8.3
             mariadb: 12
           - php: 8.4
+            mariadb: 12
+          - php: 8.5
             mariadb: 12
 
     uses: yiisoft/actions/.github/workflows/db-mariadb.yml@master

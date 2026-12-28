@@ -16,7 +16,7 @@ use Yiisoft\Db\Schema\Column\ColumnFactoryInterface;
  *
  * @implements ExpressionBuilderInterface<DateTimeValue>
  *
- * @psalm-import-type ColumnInfo from ColumnFactoryInterface
+ * @phpstan-import-type ColumnInfo from ColumnFactoryInterface
  */
 final class DateTimeValueBuilder implements ExpressionBuilderInterface
 {
@@ -40,7 +40,7 @@ final class DateTimeValueBuilder implements ExpressionBuilderInterface
     }
 
     /**
-     * @psalm-return ColumnType::*
+     * @return ColumnType::*
      */
     private function prepareType(DateTimeValue $expression): string
     {
@@ -55,7 +55,7 @@ final class DateTimeValueBuilder implements ExpressionBuilderInterface
     }
 
     /**
-     * @psalm-return ColumnInfo
+     * @return ColumnInfo
      */
     private function prepareInfo(DateTimeValue $expression): array
     {

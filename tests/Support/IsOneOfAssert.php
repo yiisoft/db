@@ -10,12 +10,9 @@ use Yiisoft\VarDumper\VarDumper;
 use function implode;
 use function in_array;
 
-/**
- * @psalm-suppress PropertyNotSetInConstructor
- */
 final class IsOneOfAssert extends Constraint
 {
-    /** @psalm-param string[] $allowedValues */
+    /** @param string[] $allowedValues */
     public function __construct(private array $allowedValues) {}
 
     /**

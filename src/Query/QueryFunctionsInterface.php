@@ -39,9 +39,7 @@ interface QueryFunctionsInterface
      * @throws Throwable
      * @throws Exception
      *
-     * @return int|string Number of records. The result will be a string when value is higher than {@see PHP_INT_MAX}.
-     *
-     * @psalm-return non-negative-int|string
+     * @return non-negative-int|string Number of records. The result will be a string when value is higher than {@see PHP_INT_MAX}.
      */
     public function count(string $sql = '*'): int|string;
 

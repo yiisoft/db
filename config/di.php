@@ -5,9 +5,9 @@ declare(strict_types=1);
 use Yiisoft\Db\Cache\SchemaCache;
 
 /**
- * @psalm-var array{
- *     yiisoft/db: array{
- *         schema-cache: array{
+ * @var array{
+ *     'yiisoft/db': array{
+ *         'schema-cache': array{
  *             enabled?: bool
  *         }
  *     }

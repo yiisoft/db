@@ -18,8 +18,6 @@ interface CollatableColumnInterface
 
     /**
      * Returns the collation of the column.
-     *
-     * @psalm-mutation-free
      */
     public function getCollation(): ?string;
 }

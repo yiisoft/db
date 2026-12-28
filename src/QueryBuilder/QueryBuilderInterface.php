@@ -25,18 +25,16 @@ use Yiisoft\Db\Schema\QuoterInterface;
  * adding foreign keys, etc. through the methods defined in {@see DDLQueryBuilderInterface}, {@see DMLQueryBuilderInterface}
  * and {@see DQLQueryBuilderInterface}.
  *
- * @psalm-import-type ParamsType from ConnectionInterface
+ * @phpstan-import-type ParamsType from ConnectionInterface
  */
 interface QueryBuilderInterface extends DDLQueryBuilderInterface, DMLQueryBuilderInterface, DQLQueryBuilderInterface
 {
     /**
      * Helper method to add `$value` to `$params` array using {@see PARAM_PREFIX}.
      *
-     * @param array $params Passed by reference.
+     * @param ParamsType $params Passed by reference.
      *
      * @return string The placeholder name in $params array.
-     *
-     * @psalm-param ParamsType $params
      */
     public function bindParam(mixed $value, array &$params = []): string;
 
@@ -63,7 +61,7 @@ interface QueryBuilderInterface extends DDLQueryBuilderInterface, DMLQueryBuilde
      * - other values are bound as parameters.
      *
      * @param mixed $value The PHP value to be converted to SQL.
-     * @param array $params The parameters array to which the bound parameters will be added.
+     * @param ParamsType $params The parameters array to which the bound parameters will be added.
      *
      * @throws InvalidArgumentException
      *
@@ -89,6 +87,8 @@ interface QueryBuilderInterface extends DDLQueryBuilderInterface, DMLQueryBuilde
      * @param ExpressionInterface $expression The expression to build.
      *
      * @throws NotSupportedException When expression building isn't supported by this QueryBuilder.
+     *
+     * @return ExpressionBuilderInterface<ExpressionInterface>
      */
     public function getExpressionBuilder(ExpressionInterface $expression): ExpressionBuilderInterface;
 

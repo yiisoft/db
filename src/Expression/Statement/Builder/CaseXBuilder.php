@@ -17,6 +17,7 @@ use function is_array;
  * Builds expressions for {@see CaseX}.
  *
  * @implements ExpressionBuilderInterface<CaseX>
+  * @phpstan-import-type ParamsType from \Yiisoft\Db\Connection\ConnectionInterface
  */
 class CaseXBuilder implements ExpressionBuilderInterface
 {
@@ -26,7 +27,7 @@ class CaseXBuilder implements ExpressionBuilderInterface
      * Builds an SQL `CASE` expression from the given {@see CaseX} object.
      *
      * @param CaseX $expression The `CASE` expression to build.
-     * @param array $params The parameters to be bound to the query.
+     * @param ParamsType $params The parameters to be bound to the query.
      *
      * @return string SQL `CASE` expression.
      */
@@ -54,12 +55,12 @@ class CaseXBuilder implements ExpressionBuilderInterface
      * Builds the case value part of the CASE expression based on their type.
      *
      * @return string The SQL condition string.
+     * @param ParamsType $params The binding parameters.
      */
     protected function buildCaseValue(mixed $value, array &$params): string
     {
         /**
          * @var string
-         * @psalm-suppress MixedArgument
          */
         return match (gettype($value)) {
             GettypeResult::ARRAY => $this->queryBuilder->buildCondition($value, $params),
@@ -72,6 +73,7 @@ class CaseXBuilder implements ExpressionBuilderInterface
      * Builds the condition part of the CASE expression based on their type.
      *
      * @return string The SQL condition string.
+     * @param ParamsType $params The binding parameters.
      */
     protected function buildCondition(mixed $condition, array &$params): string
     {

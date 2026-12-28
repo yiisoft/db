@@ -18,11 +18,11 @@ interface QuoterInterface
      *
      * Both aliases and names are enclosed into `{{ and }}`.
      *
-     * @param array $tableNames Non-empty array.
+     * @param mixed[] $tableNames Non-empty array.
      *
      * @throws InvalidArgumentException
      *
-     * @psalm-return array<string, ExpressionInterface|string>
+     * @return array<string, ExpressionInterface|string>
      */
     public function cleanUpTableNames(array $tableNames): array;
 

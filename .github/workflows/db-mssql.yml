@@ -32,12 +32,13 @@ jobs:
           - 8.3
           - 8.4
           - 8.5
+          - 8.6
 
         mssql:
           - 2022-latest
 
         include:
-          - php: 8.5
+          - php: 8.6
             mssql: 2019-latest
 
     uses: yiisoft/actions/.github/workflows/db-mssql.yml@master

@@ -12,12 +12,12 @@ use Yiisoft\Db\Expression\ExpressionInterface;
 final class AndX implements ConditionInterface
 {
     /**
-     * @psalm-var array<array|ExpressionInterface|scalar>
+     * @var array<mixed[]|ExpressionInterface|scalar>
      */
     public readonly array $expressions;
 
     /**
-     * @param array|bool|ExpressionInterface|float|int|string ...$expressions The expressions that are connected by this condition.
+     * @param mixed[]|bool|ExpressionInterface|float|int|string ...$expressions The expressions that are connected by this condition.
      */
     public function __construct(
         array|ExpressionInterface|int|float|bool|string ...$expressions,
@@ -27,7 +27,7 @@ final class AndX implements ConditionInterface
 
     public static function fromArrayDefinition(string $operator, array $operands): self
     {
-        /** @psalm-var array<array|ExpressionInterface|scalar> $operands */
+        /** @var array<mixed[]|ExpressionInterface|scalar> $operands */
         return new self(...$operands);
     }
 }

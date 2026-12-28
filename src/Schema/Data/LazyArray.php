@@ -16,7 +16,7 @@ final class LazyArray extends AbstractLazyArray
 {
     protected function parse(string $value): ?array
     {
-        /** @var array|null */
+        /** @var mixed[]|null */
         return json_decode($value, true, 512, JSON_THROW_ON_ERROR);
     }
 }

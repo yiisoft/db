@@ -25,6 +25,7 @@ use function strtr;
  * Build an object of {@see Like} or {@see NotLike} into SQL expressions.
  *
  * @implements ExpressionBuilderInterface<Like|NotLike>
+ * @phpstan-import-type ParamsType from \Yiisoft\Db\Connection\ConnectionInterface
  */
 class LikeBuilder implements ExpressionBuilderInterface
 {
@@ -34,7 +35,7 @@ class LikeBuilder implements ExpressionBuilderInterface
     protected const ESCAPE_SQL = '';
 
     /**
-     * @var array Map of chars to their replacements in `LIKE` conditions. By default, it's configured to escape
+     * @var mixed[] Map of chars to their replacements in `LIKE` conditions. By default, it's configured to escape
      * `%`, `_` and `\` with `\`.
      */
     protected array $escapingReplacements = [
@@ -96,6 +97,7 @@ class LikeBuilder implements ExpressionBuilderInterface
      * Prepare column to use in SQL.
      *
      * @throws NotSupportedException
+     * @param ParamsType $params The binding parameters.
      */
     protected function prepareColumn(Like|NotLike $condition, array &$params): string
     {
@@ -112,6 +114,7 @@ class LikeBuilder implements ExpressionBuilderInterface
      * Prepare value to use in SQL.
      *
      * @throws NotSupportedException
+     * @param ParamsType $params The binding parameters.
      */
     protected function preparePlaceholderName(
         string|Stringable|int|ExpressionInterface $value,
@@ -143,7 +146,7 @@ class LikeBuilder implements ExpressionBuilderInterface
     /**
      * Get operator and `not` flag for the given condition.
      *
-     * @psalm-return array{0: bool, 1: string}
+     * @return array{0: bool, 1: string}
      */
     protected function getOperatorData(Like|NotLike $condition): array
     {

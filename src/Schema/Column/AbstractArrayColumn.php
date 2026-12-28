@@ -26,8 +26,7 @@ abstract class AbstractArrayColumn extends AbstractColumn
     protected ?ColumnInterface $column = null;
 
     /**
-     * @var int The dimension of array, must be greater than 0.
-     * @psalm-var positive-int
+     * @var positive-int The dimension of array, must be greater than 0.
      */
     protected int $dimension = 1;
 
@@ -42,7 +41,6 @@ abstract class AbstractArrayColumn extends AbstractColumn
 
     /**
      * @return ColumnInterface|null The column of an array item.
-     * @psalm-mutation-free
      */
     public function getColumn(): ?ColumnInterface
     {
@@ -52,7 +50,7 @@ abstract class AbstractArrayColumn extends AbstractColumn
     /**
      * Set dimension of an array, must be greater than `0`.
      *
-     * @psalm-param positive-int $dimension
+     * @param positive-int $dimension
      */
     public function dimension(int $dimension): static
     {
@@ -61,10 +59,7 @@ abstract class AbstractArrayColumn extends AbstractColumn
     }
 
     /**
-     * @return int The dimension of the array.
-     *
-     * @psalm-return positive-int
-     * @psalm-mutation-free
+     * @return positive-int The dimension of the array.
      */
     public function getDimension(): int
     {
@@ -72,7 +67,7 @@ abstract class AbstractArrayColumn extends AbstractColumn
     }
 
     /**
-     * @param iterable|LazyArrayInterface|QueryInterface|string|null $value
+     * @param iterable<mixed>|LazyArrayInterface|QueryInterface|string|null $value
      */
     public function dbTypecast(mixed $value): ?ExpressionInterface
     {

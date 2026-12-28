@@ -25,16 +25,14 @@ use Yiisoft\Db\Query\QueryInterface;
  * Expression objects are mainly created for passing raw SQL expressions to methods of
  * {@see QueryInterface} and related classes.
  *
- * @psalm-import-type ParamsType from ConnectionInterface
+ * @phpstan-import-type ParamsType from ConnectionInterface
  */
 final class Expression implements ExpressionInterface, Stringable
 {
     /**
      * @param string $expression The DB expression.
-     * @param array $params List of parameters to bind to this expression. The keys are placeholders appearing in
+     * @param ParamsType $params List of parameters to bind to this expression. The keys are placeholders appearing in
      * {@see expression} and the values are the corresponding parameter values.
-     *
-     * @psalm-param ParamsType $params
      */
     public function __construct(
         public readonly string $expression,

@@ -70,7 +70,7 @@ class DateTimeColumn extends AbstractColumn
     protected ?bool $shouldConvertTimezone = null;
 
     /**
-     * @psalm-var non-empty-string|null
+     * @var non-empty-string|null
      */
     protected ?string $format = null;
 
@@ -96,12 +96,11 @@ class DateTimeColumn extends AbstractColumn
      */
     public function dbTypecast(mixed $value): float|int|string|ExpressionInterface|null
     {
-        /** @psalm-suppress MixedArgument, PossiblyFalseArgument */
         return match (gettype($value)) {
             GettypeResult::NULL => null,
             GettypeResult::STRING => $this->dbTypecastString($value),
-            GettypeResult::INTEGER => $this->dbTypecastDateTime(DateTimeImmutable::createFromFormat('U', (string) $value)),
-            GettypeResult::DOUBLE => $this->dbTypecastDateTime(DateTimeImmutable::createFromFormat('U.u', (string) $value)),
+            GettypeResult::INTEGER => $this->dbTypecastDateTime(DateTimeImmutable::createFromFormat('U', (string) $value)), // @phpstan-ignore argument.type
+            GettypeResult::DOUBLE => $this->dbTypecastDateTime(DateTimeImmutable::createFromFormat('U.u', (string) $value)), // @phpstan-ignore argument.type
             GettypeResult::OBJECT => match (true) {
                 $value instanceof DateTimeImmutable => $this->dbTypecastDateTime($value),
                 $value instanceof DateTimeInterface => $this->dbTypecastDateTime(DateTimeImmutable::createFromInterface($value)),
@@ -125,7 +124,6 @@ class DateTimeColumn extends AbstractColumn
             $phpTimezone = $this->getPhpTimezone();
 
             if ($this->shouldConvertTimezone()) {
-                /** @psalm-suppress ArgumentTypeCoercion */
                 $datetime = new DateTimeImmutable($value, new DateTimeZone($this->dbTimezone));
 
                 if ($phpTimezone !== $this->dbTimezone) {
@@ -151,7 +149,7 @@ class DateTimeColumn extends AbstractColumn
         };
     }
 
-    /** @psalm-return non-empty-string */
+    /** @return non-empty-string */
     protected function getFormat(): string
     {
         return $this->format ??= match ($this->getType()) {
@@ -185,11 +183,11 @@ class DateTimeColumn extends AbstractColumn
      * Returns the PHP time zone for the `string` datetime values when converting them to `DateTimeImmutable` objects
      * before inserting them into the database or after retrieving them from the database.
      *
-     * @psalm-return non-empty-string
+     * @return non-empty-string
      */
     protected function getPhpTimezone(): string
     {
-        return empty($this->phpTimezone)
+        return empty($this->phpTimezone) // @phpstan-ignore return.type
             ? date_default_timezone_get()
             : $this->phpTimezone;
     }
@@ -197,7 +195,6 @@ class DateTimeColumn extends AbstractColumn
     private function dbTypecastDateTime(DateTimeImmutable $value): float|int|string
     {
         if ($this->shouldConvertTimezone()) {
-            /** @psalm-suppress ArgumentTypeCoercion */
             $value = $value->setTimezone(new DateTimeZone($this->dbTimezone));
         }
 
@@ -213,11 +210,10 @@ class DateTimeColumn extends AbstractColumn
 
     private function dbTypecastString(string $value): float|int|string|null
     {
-        /** @psalm-suppress PossiblyFalseArgument */
         return match ($value) {
             '' => null,
-            (string) (int) $value => $this->dbTypecastDateTime(DateTimeImmutable::createFromFormat('U', $value)),
-            (string) (float) $value => $this->dbTypecastDateTime(DateTimeImmutable::createFromFormat('U.u', $value)),
+            (string) (int) $value => $this->dbTypecastDateTime(DateTimeImmutable::createFromFormat('U', $value)), // @phpstan-ignore argument.type
+            (string) (float) $value => $this->dbTypecastDateTime(DateTimeImmutable::createFromFormat('U.u', $value)), // @phpstan-ignore argument.type
             default => ($datetime = date_create_immutable($value, new DateTimeZone($this->getPhpTimezone()))) !== false
                 ? $this->dbTypecastDateTime($datetime)
                 : $value,

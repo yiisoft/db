@@ -17,6 +17,7 @@ use Yiisoft\Db\Expression\Value\Param;
 use Yiisoft\Db\Connection\ConnectionInterface;
 use Yiisoft\Db\Exception\ConvertException;
 use Yiisoft\Db\Exception\Exception;
+use Yiisoft\Db\Exception\NotSupportedException;
 use Yiisoft\Db\Profiler\Context\CommandContext;
 use Yiisoft\Db\Profiler\ProfilerAwareInterface;
 use Yiisoft\Db\Profiler\ProfilerAwareTrait;
@@ -112,7 +113,7 @@ abstract class AbstractPdoCommand extends AbstractCommand implements PdoCommandI
         }
 
         /**
-         * @psalm-var array<string, int>|Param|int $value
+         * @var array<string, int>|Param|int $value
          */
         foreach ($values as $name => $value) {
             if ($value instanceof Param) {
@@ -175,6 +176,9 @@ abstract class AbstractPdoCommand extends AbstractCommand implements PdoCommandI
         return $this->db->getQueryBuilder()->withTypecasting($this->dbTypecasting);
     }
 
+    /**
+     * @throws NotSupportedException
+     */
     protected function getQueryMode(int $queryMode): string
     {
         return match ($queryMode) {
@@ -185,6 +189,7 @@ abstract class AbstractPdoCommand extends AbstractCommand implements PdoCommandI
             self::QUERY_MODE_CURSOR => 'query',
             self::QUERY_MODE_SCALAR => 'queryScalar',
             self::QUERY_MODE_ROW | self::QUERY_MODE_EXECUTE => 'insertReturningPks',
+            default => throw new NotSupportedException("Query mode '$queryMode' is not supported."),
         };
     }
 
@@ -226,11 +231,10 @@ abstract class AbstractPdoCommand extends AbstractCommand implements PdoCommandI
     protected function internalGetQueryResult(int $queryMode): mixed
     {
         if ($queryMode === self::QUERY_MODE_CURSOR) {
-            /** @psalm-suppress PossiblyNullArgument */
-            $dataReader = new PdoDataReader($this->pdoStatement);
+            $dataReader = new PdoDataReader($this->pdoStatement); // @phpstan-ignore argument.type
 
             if ($this->phpTypecasting && ($row = $dataReader->current()) !== false) {
-                /** @psalm-var array<string,mixed> $row */
+                /** @var array<string,mixed> $row */
                 $dataReader->typecastColumns($this->getResultColumns(array_keys($row)));
             }
 
@@ -242,7 +246,7 @@ abstract class AbstractPdoCommand extends AbstractCommand implements PdoCommandI
         }
 
         if ($this->is($queryMode, self::QUERY_MODE_ROW)) {
-            /** @psalm-var array<string,mixed>|false $result */
+            /** @var array<string,mixed>|false $result */
             $result = $this->pdoStatement?->fetch(PDO::FETCH_ASSOC);
 
             if ($this->phpTypecasting && $result !== false) {
@@ -270,7 +274,7 @@ abstract class AbstractPdoCommand extends AbstractCommand implements PdoCommandI
             }
         } elseif ($this->is($queryMode, self::QUERY_MODE_ALL)) {
             $result = $this->pdoStatement?->fetchAll(PDO::FETCH_ASSOC);
-
+            /** @var array<array<string, mixed>> $result */
             if ($this->phpTypecasting && !empty($result)) {
                 $result = $this->phpTypecastRows($result);
             }
@@ -291,16 +295,15 @@ abstract class AbstractPdoCommand extends AbstractCommand implements PdoCommandI
 
         $queryContext = new CommandContext(__METHOD__, $logCategory, $this->getSql(), $this->getParams());
 
-        /** @var string|null $rawSql */
         $this->profiler?->begin($rawSql ??= $this->getRawSql(), $queryContext);
-        /** @var string $rawSql */
+
         try {
             $result = parent::queryInternal($queryMode);
         } catch (Throwable $e) {
-            $this->profiler?->end($rawSql, $queryContext->setException($e));
+            $this->profiler?->end($rawSql, $queryContext->setException($e)); // @phpstan-ignore variable.undefined
             throw $e;
         }
-        $this->profiler?->end($rawSql, $queryContext);
+        $this->profiler?->end($rawSql, $queryContext); // @phpstan-ignore variable.undefined
 
         return $result;
     }
@@ -322,10 +325,9 @@ abstract class AbstractPdoCommand extends AbstractCommand implements PdoCommandI
     /**
      * Returns column instances with keys from the query result.
      *
-     * @return ColumnInterface[]
+     * @return array<string, ColumnInterface>
      *
-     * @psalm-param list<string> $keys
-     * @psalm-return array<string, ColumnInterface>
+     * @param list<string> $keys
      */
     private function getResultColumns(array $keys): array
     {
@@ -345,9 +347,9 @@ abstract class AbstractPdoCommand extends AbstractCommand implements PdoCommandI
     /**
      * Typecasts rows from the query result to PHP types according to the column types.
      *
-     * @param array[] $rows
+     * @param array<array<string,mixed>> $rows
      *
-     * @psalm-param array<array<string,mixed>> $rows
+     * @return array<array<string, mixed>>
      */
     private function phpTypecastRows(array $rows): array
     {

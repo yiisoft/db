@@ -15,11 +15,9 @@ final class TransactionInterfaceDecorator implements TransactionInterface
         private DatabaseCollector $collector,
     ) {}
 
-    /**
-     * @psalm-suppress PossiblyUndefinedArrayOffset
-     */
     public function begin(?string $isolationLevel = null): void
     {
+        /** @var array{function: string, file: string, line: int} $callStack */
         [$callStack] = debug_backtrace();
 
         $this->collector->collectTransactionStart($isolationLevel, $callStack['file'] . ':' . $callStack['line']);
@@ -27,11 +25,9 @@ final class TransactionInterfaceDecorator implements TransactionInterface
         $this->decorated->begin($isolationLevel);
     }
 
-    /**
-     * @psalm-suppress PossiblyUndefinedArrayOffset
-     */
     public function commit(): void
     {
+        /** @var array{function: string, file: string, line: int} $callStack */
         [$callStack] = debug_backtrace();
 
         $this->decorated->commit();
@@ -49,11 +45,9 @@ final class TransactionInterfaceDecorator implements TransactionInterface
         return $this->decorated->isActive();
     }
 
-    /**
-     * @psalm-suppress PossiblyUndefinedArrayOffset
-     */
     public function rollBack(): void
     {
+        /** @var array{function: string, file: string, line: int} $callStack */
         [$callStack] = debug_backtrace();
 
         $this->decorated->rollBack();
@@ -63,21 +57,21 @@ final class TransactionInterfaceDecorator implements TransactionInterface
 
     public function setIsolationLevel(string $level): void
     {
-        $this->decorated->{__FUNCTION__}(...func_get_args());
+        $this->decorated->{__FUNCTION__}(...func_get_args()); // @phpstan-ignore argument.type
     }
 
     public function createSavepoint(string $name): void
     {
-        $this->decorated->{__FUNCTION__}(...func_get_args());
+        $this->decorated->{__FUNCTION__}(...func_get_args()); // @phpstan-ignore argument.type
     }
 
     public function rollBackSavepoint(string $name): void
     {
-        $this->decorated->{__FUNCTION__}(...func_get_args());
+        $this->decorated->{__FUNCTION__}(...func_get_args()); // @phpstan-ignore argument.type
     }
 
     public function releaseSavepoint(string $name): void
     {
-        $this->decorated->{__FUNCTION__}(...func_get_args());
+        $this->decorated->{__FUNCTION__}(...func_get_args()); // @phpstan-ignore argument.type
     }
 }

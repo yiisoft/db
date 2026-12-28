@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Yiisoft\Db\Tests\Db\Command;
 
+use PDO;
 use PHPUnit\Framework\Attributes\DataProviderExternal;
 use Yiisoft\Db\Constant\ColumnType;
 use Yiisoft\Db\Constant\PseudoType;
+use Yiisoft\Db\Driver\Pdo\AbstractPdoCommand;
 use Yiisoft\Db\Exception\NotSupportedException;
 use Yiisoft\Db\Expression\Expression;
 use Yiisoft\Db\Expression\Value\UuidValue;
+use Yiisoft\Db\QueryBuilder\QueryBuilderInterface;
 use Yiisoft\Db\Schema\Column\ColumnBuilder;
 use Yiisoft\Db\Schema\Column\ColumnInterface;
 use Yiisoft\Db\Schema\Column\IntegerColumn;
@@ -23,6 +26,27 @@ use Yiisoft\Db\Tests\Support\TestHelper;
  */
 final class CommandTest extends IntegrationTestCase
 {
+    public function testGetRawSqlReplacesRepeatedNamedPlaceholders(): void
+    {
+        $db = TestHelper::createSqliteMemoryConnection();
+        $command = $db->createCommand('SELECT :x, :x, :y, :x', ['x' => 1, 'y' => 2]);
+
+        $this->assertSame('SELECT 1, 1, 2, 1', $command->getRawSql());
+    }
+
+    public function testGetRawSqlWithUnterminatedComment(): void
+    {
+        $db = TestHelper::createSqliteMemoryConnection();
+        $sql = 'SELECT :x + :x /* :x';
+        $statement = $db->getActivePdo()->prepare($sql);
+        $statement->bindValue(':x', 7, PDO::PARAM_INT);
+        $statement->execute();
+        $command = $db->createCommand($sql, ['x' => 7]);
+
+        $this->assertSame('14', (string) $statement->fetchColumn());
+        $this->assertSame('SELECT 7 + 7 /* :x', $command->getRawSql());
+    }
+
     public function testAddCheck(): void
     {
         $db = TestHelper::createSqliteMemoryConnection();
@@ -626,6 +650,32 @@ final class CommandTest extends IntegrationTestCase
             ),
             $sql,
         );
+    }
+
+    public function testUnsupportedQueryMode(): void
+    {
+        $command = new class (TestHelper::createSqliteMemoryConnection()) extends AbstractPdoCommand {
+            public function showDatabases(): array
+            {
+                throw new NotSupportedException();
+            }
+
+            public function getQueryModeForTest(int $queryMode): string
+            {
+                return $this->getQueryMode($queryMode);
+            }
+
+            protected function getQueryBuilder(): QueryBuilderInterface
+            {
+                return $this->db->getQueryBuilder();
+            }
+
+            protected function internalExecute(): void {}
+        };
+
+        $this->expectException(NotSupportedException::class);
+        $this->expectExceptionMessage("Query mode '1024' is not supported.");
+        $command->getQueryModeForTest(1024);
     }
 
     public function testUpdate(): void

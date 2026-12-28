@@ -38,8 +38,7 @@ use function property_exists;
 abstract class AbstractColumn implements ColumnInterface
 {
     /**
-     * @var string The default column abstract type
-     * @psalm-var ColumnType::*
+     * @var ColumnType::* The default column abstract type
      */
     protected const DEFAULT_TYPE = ColumnType::STRING;
 
@@ -49,13 +48,12 @@ abstract class AbstractColumn implements ColumnInterface
     private mixed $defaultValue;
 
     /**
-     * @var string The column abstract type
-     * @psalm-var ColumnType::*
+     * @var ColumnType::* The column abstract type
      */
     private string $type;
 
     /**
-     * @param string|null $type The column's abstract type.
+     * @param ColumnType::* $type The column's abstract type.
      * @param bool $autoIncrement Whether the column is auto-incremental.
      * @param string|null $check The check constraint for the column.
      * @param string|null $comment The column's comment.
@@ -71,9 +69,6 @@ abstract class AbstractColumn implements ColumnInterface
      * @param bool $unique Whether the column is unique.
      * @param bool $unsigned Whether the column is unsigned.
      * @param mixed ...$args Additional arguments to be passed to the constructor.
-     *
-     * @psalm-param ColumnType::* $type
-     * @psalm-param array<string, mixed> $args
      */
     public function __construct(
         ?string $type = null,
@@ -100,7 +95,7 @@ abstract class AbstractColumn implements ColumnInterface
             unset($args['defaultValue']);
         }
 
-        /** @psalm-var array<string, mixed> $args */
+        /** @var array<string, mixed> $args */
         foreach ($args as $property => $value) {
             if (property_exists($this, $property)) {
                 $this->$property = $value;
@@ -150,103 +145,86 @@ abstract class AbstractColumn implements ColumnInterface
         return $this;
     }
 
-    /** @psalm-mutation-free */
     public function getCheck(): ?string
     {
         return $this->check;
     }
 
-    /** @psalm-mutation-free */
     public function getComment(): ?string
     {
         return $this->comment;
     }
 
-    /** @psalm-mutation-free */
     public function getDbType(): ?string
     {
         return $this->dbType;
     }
 
-    /** @psalm-mutation-free */
     public function getDefaultValue(): mixed
     {
         return $this->defaultValue ?? null;
     }
 
-    /** @psalm-mutation-free */
     public function getExtra(): ?string
     {
         return $this->extra;
     }
 
-    /** @psalm-mutation-free */
     public function getName(): ?string
     {
         return $this->name;
     }
 
-    /** @psalm-mutation-free */
     public function getReference(): ?ForeignKey
     {
         return $this->reference;
     }
 
-    /** @psalm-mutation-free */
     public function getScale(): ?int
     {
         return $this->scale;
     }
 
-    /** @psalm-mutation-free */
     public function getSize(): ?int
     {
         return $this->size;
     }
 
-    /** @psalm-mutation-free */
     public function getType(): string
     {
         return $this->type;
     }
 
-    /** @psalm-mutation-free */
     public function hasDefaultValue(): bool
     {
-        return property_exists($this, 'defaultValue');
+        return property_exists($this, 'defaultValue'); // @phpstan-ignore function.alreadyNarrowedType
     }
 
-    /** @psalm-mutation-free */
     public function isAutoIncrement(): bool
     {
         return $this->autoIncrement;
     }
 
-    /** @psalm-mutation-free */
     public function isComputed(): bool
     {
         return $this->computed;
     }
 
-    /** @psalm-mutation-free */
     public function isNotNull(): ?bool
     {
         return $this->notNull;
     }
 
-    /** @psalm-mutation-free */
     public function isPrimaryKey(): bool
     {
         return $this->primaryKey;
     }
 
-    /** @psalm-mutation-free */
     public function isUnique(): bool
     {
         return $this->unique;
     }
 
-    /** @psalm-mutation-free */
     public function isUnsigned(): bool
     {
         return $this->unsigned;

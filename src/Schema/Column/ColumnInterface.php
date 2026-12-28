@@ -123,7 +123,6 @@ interface ColumnInterface
      * Returns the check constraint for the column.
      *
      * @see check()
-     * @psalm-mutation-free
     */
     public function getCheck(): ?string;
 
@@ -131,7 +130,6 @@ interface ColumnInterface
      * @return string|null The comment of the column.
      *
      * @see comment()
-     * @psalm-mutation-free
      */
     public function getComment(): ?string;
 
@@ -143,7 +141,6 @@ interface ColumnInterface
      * separately via {@see getSize()}.
      *
      * @see dbType()
-     * @psalm-mutation-free
      */
     public function getDbType(): ?string;
 
@@ -151,7 +148,6 @@ interface ColumnInterface
      * @return mixed The default value of the column.
      *
      * @see defaultValue()
-     * @psalm-mutation-free
      */
     public function getDefaultValue(): mixed;
 
@@ -159,14 +155,11 @@ interface ColumnInterface
      * @return string|null The extra SQL for the column.
      *
      * @see extra()
-     * @psalm-mutation-free
      */
     public function getExtra(): ?string;
 
     /**
      * @return string|null The name of the column.
-     *
-     * @psalm-mutation-free
      */
     public function getName(): ?string;
 
@@ -174,7 +167,6 @@ interface ColumnInterface
      * Returns the reference to the foreign key constraint.
      *
      * @see reference()
-     * @psalm-mutation-free
      */
     public function getReference(): ?ForeignKey;
 
@@ -182,7 +174,6 @@ interface ColumnInterface
      * @return int|null The scale of the column.
      *
      * @see scale()
-     * @psalm-mutation-free
      */
     public function getScale(): ?int;
 
@@ -190,20 +181,16 @@ interface ColumnInterface
      * @return int|null The size of the column.
      *
      * @see size()
-     * @psalm-mutation-free
      */
     public function getSize(): ?int;
 
     /**
-     * @return string The type of the column.
-     * @psalm-return ColumnType::*
+     * @return ColumnType::* The type of the column.
      *
      * @see type()
-     * @psalm-mutation-free
      */
     public function getType(): string;
 
-    /** @psalm-mutation-free */
     public function hasDefaultValue(): bool;
 
     /**
@@ -212,7 +199,6 @@ interface ColumnInterface
      * This is only meaningful when {@see type} is `smallint`, `integer` or `bigint`.
      *
      * @see autoIncrement()
-     * @psalm-mutation-free
      */
     public function isAutoIncrement(): bool;
 
@@ -220,7 +206,6 @@ interface ColumnInterface
      * Whether this column is computed.
      *
      * @see computed()
-     * @psalm-mutation-free
      */
     public function isComputed(): bool;
 
@@ -228,7 +213,6 @@ interface ColumnInterface
      * Whether this column is not nullable.
      *
      * @see notNull()
-     * @psalm-mutation-free
      */
     public function isNotNull(): ?bool;
 
@@ -236,7 +220,6 @@ interface ColumnInterface
      * Whether this column is a part of primary key.
      *
      * @see primaryKey()
-     * @psalm-mutation-free
      */
     public function isPrimaryKey(): bool;
 
@@ -244,7 +227,6 @@ interface ColumnInterface
      * Whether this column has a unique index.
      *
      * @see unique()
-     * @psalm-mutation-free
      */
     public function isUnique(): bool;
 
@@ -253,7 +235,6 @@ interface ColumnInterface
      * or `bigint`.
      *
      * @see unsigned()
-     * @psalm-mutation-free
      */
     public function isUnsigned(): bool;
 
@@ -339,7 +320,7 @@ interface ColumnInterface
      *     'description' => ColumnBuilder::text()->type('text'),
      * ];
      *
-     * @psalm-param ColumnType::* $type
+     * @param ColumnType::* $type
      */
     public function type(string $type): static;
 
