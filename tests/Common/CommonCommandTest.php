@@ -1918,7 +1918,7 @@ abstract class CommonCommandTest extends IntegrationTestCase
         );
 
         $command->setRetryHandler(
-            static function ($exception, $attempt) use (&$attempts, &$hitHandler) {
+            static function ($exception, $attempt) use (&$attempts, &$hitHandler): bool {
                 $attempts = $attempt;
                 $hitHandler = true;
 
