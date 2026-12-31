@@ -29,7 +29,7 @@ final class SchemaTest extends IntegrationTestCase
         $schema = $this->getSharedConnection()->getSchema();
 
         $this->expectException(NotSupportedException::class);
-        $this->expectExceptionMessage('Yiisoft\Db\Tests\Support\Stub\Schema does not support fetching all table names.');
+        $this->expectExceptionMessage(Schema::class . ' does not support fetching all table names.');
         Assert::invokeMethod($schema, 'findTableNames', ['dbo']);
     }
 
@@ -119,7 +119,7 @@ final class SchemaTest extends IntegrationTestCase
 
         $this->expectException(NotSupportedException::class);
         $this->expectExceptionMessage(
-            'Yiisoft\Db\Tests\Support\Stub\Schema does not support fetching all schema names.',
+            Schema::class . ' does not support fetching all schema names.',
         );
         $schema->getSchemaNames();
     }

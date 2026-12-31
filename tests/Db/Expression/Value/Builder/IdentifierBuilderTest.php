@@ -11,6 +11,7 @@ use Yiisoft\Db\Exception\NotSupportedException;
 use Yiisoft\Db\Expression\Value\Builder\IdentifierBuilder;
 use Yiisoft\Db\Expression\Value\Identifier;
 use Yiisoft\Db\QueryBuilder\QueryBuilderInterface;
+use Yiisoft\Db\Schema\IdentifierQuoterInterface;
 use Yiisoft\Db\Schema\Quoter;
 use Yiisoft\Db\Schema\QuoterInterface;
 use Yiisoft\Db\Tests\Support\TestHelper;
@@ -51,8 +52,8 @@ final class IdentifierBuilderTest extends TestCase
 
         $this->expectException(NotSupportedException::class);
         $this->expectExceptionMessage(
-            'Quoter "' . $quoter::class . '" must implement "Yiisoft\Db\Schema\IdentifierQuoterInterface" to build '
-            . '"Yiisoft\Db\Expression\Value\Identifier" expressions.',
+            'Quoter "' . $quoter::class . '" must implement "' . IdentifierQuoterInterface::class . '" to build '
+            . '"' . Identifier::class . '" expressions.',
         );
 
         $builder->build(new Identifier('name'));
@@ -79,7 +80,7 @@ final class IdentifierBuilderTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage(
             'Identifier ' . $expected . ' must not contain sequences processed by '
-            . '"Yiisoft\Db\Schema\QuoterInterface::quoteSql()", such as "[[...]]" or "{{...}}".',
+            . '"' . QuoterInterface::class . '::quoteSql()", such as "[[...]]" or "{{...}}".',
         );
         $builder->build($identifier);
     }
