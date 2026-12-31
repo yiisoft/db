@@ -3,6 +3,7 @@
 ## 2.1.2 under development
 
 - Enh #1215: Throw `NotSupportedException` in `AbstractPdoCommand::getQueryMode()` for unsupported query modes (@vjik)
+- Enh #1221: Add return types to closures and arrow functions (@TomasVotruba)
 
 ## 2.1.1 December 26, 2026
 
