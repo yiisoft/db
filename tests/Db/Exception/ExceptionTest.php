@@ -24,7 +24,7 @@ final class ExceptionTest extends TestCase
         $exception = new Exception('test');
 
         $this->assertStringContainsString(
-            'Yiisoft\Db\Exception\Exception: test in',
+            Exception::class . ': test in',
             (string) $exception,
         );
     }

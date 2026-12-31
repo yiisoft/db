@@ -110,7 +110,7 @@ final class LikeTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage(
-            'Operator "LIKE" requires "mode" to be an instance of Yiisoft\Db\QueryBuilder\Condition\LikeMode. Got string.',
+            'Operator "LIKE" requires "mode" to be an instance of ' . LikeMode::class . '. Got string.',
         );
 
         Like::fromArrayDefinition('LIKE', ['id', 'test', 'mode' => 'invalid']);

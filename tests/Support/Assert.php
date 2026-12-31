@@ -90,7 +90,7 @@ final class Assert extends TestCase
         $class = new ReflectionClass($object);
         $new = $class->newInstanceWithoutConstructor();
 
-        $setProperty = fn(string $name, mixed $value) => $this->$name = $value;
+        $setProperty = fn(string $name, mixed $value) => $this->{$name} = $value;
 
         foreach ($class->getProperties() as $property) {
             if (array_key_exists($property->name, $values)) {
