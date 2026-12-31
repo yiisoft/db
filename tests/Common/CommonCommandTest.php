@@ -677,7 +677,7 @@ abstract class CommonCommandTest extends IntegrationTestCase
 
         $this->assertCount($count + 1, $schema->getTableIndexes($tableName));
 
-        $index = array_filter($schema->getTableIndexes($tableName), static fn($index) => !$index->isPrimaryKey)[$indexName];
+        $index = array_filter($schema->getTableIndexes($tableName), static fn($index): bool => !$index->isPrimaryKey)[$indexName];
 
         $this->assertSame($indexColumns, $index->columnNames);
 

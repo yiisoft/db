@@ -18,6 +18,7 @@ use Yiisoft\Db\QueryBuilder\Condition\LikeConjunction;
 use Yiisoft\Db\Schema\Column\ColumnBuilder;
 use Yiisoft\Db\Tests\Provider\QueryProvider;
 use Yiisoft\Db\Tests\Support\IntegrationTestCase;
+use stdClass;
 
 use function array_keys;
 
@@ -876,7 +877,7 @@ abstract class CommonQueryTest extends IntegrationTestCase
 
         $this->assertNull($query->getResultCallback());
 
-        $query->resultCallback(fn(array $rows) => array_map(fn(array $row) => (object) $row, $rows));
+        $query->resultCallback(fn(array $rows): array => array_map(fn(array $row): stdClass => (object) $row, $rows));
 
         $this->assertInstanceOf(Closure::class, $query->getResultCallback());
 
@@ -921,7 +922,7 @@ abstract class CommonQueryTest extends IntegrationTestCase
         $result = (new Query($db))
             ->select(['id', 'name'])
             ->from('customer')
-            ->indexBy(fn($row) => $row['id'] * 2)
+            ->indexBy(fn($row): int|float => $row['id'] * 2)
             ->column();
 
         $this->assertEquals([2 => '1', 4 => '2', 6 => '3'], $result);
@@ -986,7 +987,7 @@ abstract class CommonQueryTest extends IntegrationTestCase
 
         $query = (new Query($db))
             ->from('customer')
-            ->resultCallback(fn(array $rows) => array_map(fn(array $row) => (object) $row, $rows));
+            ->resultCallback(fn(array $rows): array => array_map(fn(array $row): stdClass => (object) $row, $rows));
 
         foreach ($query->all() as $row) {
             $this->assertIsObject($row);
@@ -1001,7 +1002,7 @@ abstract class CommonQueryTest extends IntegrationTestCase
         $query = (new Query($db))
             ->from('customer')
             ->where(['id' => 2])
-            ->resultCallback(fn(array $rows) => [(object) $rows[0]]);
+            ->resultCallback(fn(array $rows): array => [(object) $rows[0]]);
 
         $this->assertIsObject($query->one());
     }
@@ -1073,8 +1074,8 @@ abstract class CommonQueryTest extends IntegrationTestCase
             ->from('customer')
             ->limit(2)
             ->resultCallback(
-                static fn(array $rows) => array_map(
-                    static fn(array $row) => $row['name'] . ' (ok)',
+                static fn(array $rows): array => array_map(
+                    static fn(array $row): string => $row['name'] . ' (ok)',
                     $rows,
                 ),
             )
