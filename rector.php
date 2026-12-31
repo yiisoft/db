@@ -10,6 +10,7 @@ use Rector\Php80\Rector\Class_\StringableForToStringRector;
 use Rector\Php80\Rector\Ternary\GetDebugTypeRector;
 use Rector\Php81\Rector\Property\ReadOnlyPropertyRector;
 use Rector\Php81\Rector\FuncCall\NullToStrictStringFuncCallArgRector;
+use Rector\TypeDeclaration\Rector\Closure\AddClosureNeverReturnTypeRector;
 use Rector\TypeDeclaration\Rector\Closure\AddClosureVoidReturnTypeWhereNoReturnRector;
 
 return RectorConfig::configure()
@@ -21,6 +22,7 @@ return RectorConfig::configure()
     ->withRules([
         InlineConstructorDefaultToPropertyRector::class,
         AddClosureVoidReturnTypeWhereNoReturnRector::class,
+        AddClosureNeverReturnTypeRector::class,
     ])
     ->withSkip([
         ClassPropertyAssignToConstructorPromotionRector::class => [

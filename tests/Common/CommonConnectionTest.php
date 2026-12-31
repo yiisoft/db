@@ -153,7 +153,7 @@ abstract class CommonConnectionTest extends IntegrationTestCase
         $db = $this->createConnection();
         $this->loadFixture(db: $db);
 
-        $callable = static function () use ($db): void {
+        $callable = static function () use ($db): never {
             $db->createCommand()->insert('profile', ['description' => 'test transaction shortcut'])->execute();
             throw new Exception('Exception in transaction shortcut');
         };

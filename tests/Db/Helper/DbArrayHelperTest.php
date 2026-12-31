@@ -61,7 +61,7 @@ final class DbArrayHelperTest extends TestCase
             ['key' => 'value2'],
         ];
 
-        set_error_handler(static function (int $errno, string $errstr): void {
+        set_error_handler(static function (int $errno, string $errstr): never {
             restore_error_handler();
             throw new Exception('E_WARNING: ' . $errstr, $errno);
         }, E_WARNING);

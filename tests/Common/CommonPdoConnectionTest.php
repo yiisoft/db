@@ -416,7 +416,7 @@ abstract class CommonPdoConnectionTest extends IntegrationTestCase
         $db->setLogger($logger);
 
         $this->expectException(Exception::class);
-        $db->transaction(static function (): void {
+        $db->transaction(static function (): never {
             throw new Exception('Test');
         });
     }
