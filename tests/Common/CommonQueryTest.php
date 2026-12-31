@@ -809,7 +809,7 @@ abstract class CommonQueryTest extends IntegrationTestCase
         $query = (new Query($db))
             ->select(['name', 'id'])
             ->from('customer')
-            ->indexBy(fn(array $row) => $row['id'] * 2)
+            ->indexBy(fn(array $row): int|float => $row['id'] * 2)
             ->where(['id' => null]);
 
         $this->assertSame([], $query->column());
@@ -909,7 +909,7 @@ abstract class CommonQueryTest extends IntegrationTestCase
 
         $query = (new Query($db))
             ->from('customer')
-            ->indexBy(fn(array $row) => $row['id'] * 2);
+            ->indexBy(fn(array $row): int|float => $row['id'] * 2);
 
         $this->assertSame([2, 4, 6], array_keys($query->all()));
     }
