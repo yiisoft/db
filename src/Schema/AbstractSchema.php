@@ -599,9 +599,6 @@ abstract class AbstractSchema implements SchemaInterface
         $this->tableMetadata[$rawName] = $metadata;
     }
 
-    /**
-     * Saves table metadata to cache.
-     */
     private function saveTableMetadataToCache(string $rawName): void
     {
         if ($this->schemaCache->isEnabled() === false || $this->schemaCache->isExcluded($rawName) === true) {

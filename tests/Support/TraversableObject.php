@@ -11,8 +11,6 @@ use Iterator;
 use function array_key_exists;
 
 /**
- * TraversableObject
- *
  * Object that implements `Traversable` and `Countable`, but counting throws an exception;
  * Used for testing support for traversable objects instead of arrays.
  */
