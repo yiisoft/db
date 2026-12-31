@@ -52,7 +52,7 @@ abstract class CommonConnectionTest extends IntegrationTestCase
         $this->assertFalse($db->isSavepointEnabled());
 
         $db->transaction(
-            function (PdoConnectionInterface $db) {
+            function (PdoConnectionInterface $db): void {
                 $this->assertNotNull($db->getTransaction());
                 $this->expectException(NotSupportedException::class);
 
@@ -153,7 +153,7 @@ abstract class CommonConnectionTest extends IntegrationTestCase
         $db = $this->createConnection();
         $this->loadFixture(db: $db);
 
-        $callable = static function () use ($db) {
+        $callable = static function () use ($db): void {
             $db->createCommand()->insert('profile', ['description' => 'test transaction shortcut'])->execute();
             throw new Exception('Exception in transaction shortcut');
         };
