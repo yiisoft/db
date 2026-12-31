@@ -3,6 +3,7 @@
 ## 2.1.2 under development
 
 - Enh #1215: Throw `NotSupportedException` in `AbstractPdoCommand::getQueryMode()` for unsupported query modes (@vjik)
+- Enh #1222: Remove `@param` tags that repeat native types (@TomasVotruba)
 
 ## 2.1.1 December 26, 2026
 
