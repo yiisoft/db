@@ -1,5 +1,9 @@
 # Yii Database Change Log
 
+## 2.1.3 under development
+
+- no changes in this release.
+
 ## 2.1.2 January 01, 2027
 
 - Security GHSA-5p88-cc36-983w: Escape quote character inside column and table names in
