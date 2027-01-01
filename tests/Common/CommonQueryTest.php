@@ -18,7 +18,6 @@ use Yiisoft\Db\QueryBuilder\Condition\LikeConjunction;
 use Yiisoft\Db\Schema\Column\ColumnBuilder;
 use Yiisoft\Db\Tests\Provider\QueryProvider;
 use Yiisoft\Db\Tests\Support\IntegrationTestCase;
-
 use stdClass;
 
 use function array_keys;
