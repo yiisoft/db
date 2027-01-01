@@ -15,18 +15,84 @@ use Yiisoft\Db\Schema\Quoter;
  */
 final class QuoterTest extends TestCase
 {
-    public function testQuoteSimpleColumnNameWithStartingCharacterEndingCharacterEquals(): void
+    public static function dataSimpleColumnName(): iterable
     {
-        $quoter = new Quoter('`', '`');
-
-        $this->assertSame('`column`', $quoter->quoteSimpleColumnName('column'));
+        yield 'double quotes, plain name' => ['"', '"name"', 'name'];
+        yield 'double quotes, quote inside' => ['"', '"a""b"', 'a"b'];
+        yield 'backticks, plain name' => ['`', '`name`', 'name'];
+        yield 'backticks, quote inside' => ['`', '`a``b`', 'a`b'];
+        yield 'square brackets, plain name' => [['[', ']'], '[name]', 'name'];
+        yield 'square brackets, closing quote inside' => [['[', ']'], '[a]]b]', 'a]b'];
+        yield 'double quotes, injection' => [
+            '"',
+            '"id"" and zzz_no_such_col_zzz--"',
+            'id" and zzz_no_such_col_zzz--',
+        ];
+        yield 'double quotes, leading quote injection' => [
+            '"',
+            '"""id"" and zzz_no_such_col_zzz--"""',
+            '"id" and zzz_no_such_col_zzz--"',
+        ];
+        yield 'double quotes, unclosed quote' => ['"', '"""name"', '"name'];
+        yield 'square brackets, unescaped quote inside' => [['[', ']'], '[[a]]b]]]', '[a]b]'];
     }
 
-    public function testQuoteSimpleTableNameWithStartingCharacterEndingCharacterEquals(): void
+    #[DataProvider('dataSimpleColumnName')]
+    public function testQuoteSimpleColumnName(string|array $quoteCharacter, string $quoted, string $unquoted): void
     {
-        $quoter = new Quoter('`', '`');
+        $quoter = new Quoter($quoteCharacter, $quoteCharacter);
 
-        $this->assertSame('`table`', $quoter->quoteSimpleTableName('table'));
+        $this->assertSame($quoted, $quoter->quoteSimpleColumnName($unquoted));
+        $this->assertSame($quoted, $quoter->quoteSimpleColumnName($quoted));
+    }
+
+    #[DataProvider('dataSimpleColumnName')]
+    public function testUnquoteSimpleColumnName(string|array $quoteCharacter, string $quoted, string $unquoted): void
+    {
+        $quoter = new Quoter($quoteCharacter, $quoteCharacter);
+
+        $this->assertSame($unquoted, $quoter->unquoteSimpleColumnName($quoted));
+        $this->assertSame($unquoted, $quoter->unquoteSimpleColumnName($unquoted));
+    }
+
+    public static function dataSimpleTableName(): iterable
+    {
+        yield 'double quotes, plain table' => ['"', '"table"', 'table'];
+        yield 'double quotes, quote inside' => ['"', '"a""b"', 'a"b'];
+        yield 'backticks, plain table' => ['`', '`table`', 'table'];
+        yield 'backticks, quote inside' => ['`', '`a``b`', 'a`b'];
+        yield 'square brackets, plain table' => [['[', ']'], '[table]', 'table'];
+        yield 'square brackets, closing quote inside' => [['[', ']'], '[a]]b]', 'a]b'];
+        yield 'double quotes, injection' => [
+            '"',
+            '"id"" and zzz_no_such_col_zzz--"',
+            'id" and zzz_no_such_col_zzz--',
+        ];
+        yield 'double quotes, leading quote injection' => [
+            '"',
+            '"""id"" and zzz_no_such_col_zzz--"""',
+            '"id" and zzz_no_such_col_zzz--"',
+        ];
+        yield 'double quotes, unclosed quote' => ['"', '"""table"', '"table'];
+        yield 'square brackets, unescaped quote inside' => [['[', ']'], '[[a]]b]]]', '[a]b]'];
+    }
+
+    #[DataProvider('dataSimpleTableName')]
+    public function testQuoteSimpleTableName(string|array $quoteCharacter, string $quoted, string $unquoted): void
+    {
+        $quoter = new Quoter($quoteCharacter, $quoteCharacter);
+
+        $this->assertSame($quoted, $quoter->quoteSimpleTableName($unquoted));
+        $this->assertSame($quoted, $quoter->quoteSimpleTableName($quoted));
+    }
+
+    #[DataProvider('dataSimpleTableName')]
+    public function testUnquoteSimpleTableName(string|array $quoteCharacter, string $quoted, string $unquoted): void
+    {
+        $quoter = new Quoter($quoteCharacter, $quoteCharacter);
+
+        $this->assertSame($unquoted, $quoter->unquoteSimpleTableName($quoted));
+        $this->assertSame($unquoted, $quoter->unquoteSimpleTableName($unquoted));
     }
 
     public function testQuoteTableNameWithSchema(): void
@@ -34,13 +100,6 @@ final class QuoterTest extends TestCase
         $quoter = new Quoter('`', '`');
 
         $this->assertSame('`schema`.`table`', $quoter->quoteTableName('schema.table'));
-    }
-
-    public function testUnquoteSimpleColumnNameWithStartingCharacterEndingCharacterEquals(): void
-    {
-        $quoter = new Quoter('`', '`');
-
-        $this->assertSame('column', $quoter->unquoteSimpleColumnName('`column`'));
     }
 
     /**

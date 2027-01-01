@@ -18,6 +18,8 @@ use function is_string;
 use function preg_match;
 use function preg_replace_callback;
 use function str_contains;
+use function strcspn;
+use function strlen;
 use function str_replace;
 use function str_starts_with;
 use function strrpos;
@@ -180,28 +182,12 @@ class Quoter implements QuoterInterface, IdentifierQuoterInterface
             return $name;
         }
 
-        if (is_string($this->columnQuoteCharacter)) {
-            $startingCharacter = $endingCharacter = $this->columnQuoteCharacter;
-        } else {
-            [$startingCharacter, $endingCharacter] = $this->columnQuoteCharacter;
-        }
-
-        return $name[0] === $startingCharacter
-            ? $name
-            : $startingCharacter . $name . $endingCharacter;
+        return $this->quoteSimpleName($name, $this->columnQuoteCharacter);
     }
 
     public function quoteSimpleTableName(string $name): string
     {
-        if (is_string($this->tableQuoteCharacter)) {
-            $startingCharacter = $endingCharacter = $this->tableQuoteCharacter;
-        } else {
-            [$startingCharacter, $endingCharacter] = $this->tableQuoteCharacter;
-        }
-
-        return ($name[0] ?? '') === $startingCharacter
-            ? $name
-            : $startingCharacter . $name . $endingCharacter;
+        return $this->quoteSimpleName($name, $this->tableQuoteCharacter);
     }
 
     public function quoteSql(string $sql): string
@@ -251,15 +237,81 @@ class Quoter implements QuoterInterface, IdentifierQuoterInterface
 
     public function unquoteSimpleColumnName(string $name): string
     {
-        return ($name[0] ?? '') !== $this->columnQuoteCharacter[0]
-            ? $name
-            : substr($name, 1, -1);
+        return $this->unquoteSimpleName($name, $this->columnQuoteCharacter);
     }
 
     public function unquoteSimpleTableName(string $name): string
     {
-        return ($name[0] ?? '') !== $this->tableQuoteCharacter[0]
-            ? $name
-            : substr($name, 1, -1);
+        return $this->unquoteSimpleName($name, $this->tableQuoteCharacter);
+    }
+
+    /**
+     * @param string[]|string $quoteCharacter
+     */
+    private function quoteSimpleName(string $name, array|string $quoteCharacter): string
+    {
+        if (is_string($quoteCharacter)) {
+            $startingCharacter = $endingCharacter = $quoteCharacter;
+        } else {
+            [$startingCharacter, $endingCharacter] = $quoteCharacter;
+        }
+
+        if ($this->isQuotedSimpleName($name, $startingCharacter, $endingCharacter)) {
+            return $name;
+        }
+
+        return $startingCharacter
+            . str_replace($endingCharacter, $endingCharacter . $endingCharacter, $name)
+            . $endingCharacter;
+    }
+
+    /**
+     * @param string[]|string $quoteCharacter
+     */
+    private function unquoteSimpleName(string $name, array|string $quoteCharacter): string
+    {
+        if (is_string($quoteCharacter)) {
+            $startingCharacter = $endingCharacter = $quoteCharacter;
+        } else {
+            [$startingCharacter, $endingCharacter] = $quoteCharacter;
+        }
+
+        if (!$this->isQuotedSimpleName($name, $startingCharacter, $endingCharacter)) {
+            return $name;
+        }
+
+        return str_replace($endingCharacter . $endingCharacter, $endingCharacter, substr($name, 1, -1));
+    }
+
+    private function isQuotedSimpleName(string $name, string $startingCharacter, string $endingCharacter): bool
+    {
+        $length = strlen($name);
+
+        if (
+            $length < 2
+            || $name[0] !== $startingCharacter
+            || $name[-1] !== $endingCharacter
+        ) {
+            return false;
+        }
+
+        $offset = 1;
+        $last = $length - 2;
+
+        while ($offset <= $last) {
+            $offset += strcspn($name, $endingCharacter, $offset, -1);
+
+            if ($offset > $last) {
+                return true;
+            }
+
+            if ($offset === $last || $name[$offset + 1] !== $endingCharacter) {
+                return false;
+            }
+
+            $offset += 2;
+        }
+
+        return true;
     }
 }

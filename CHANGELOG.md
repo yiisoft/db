@@ -2,6 +2,9 @@
 
 ## 2.1.2 under development
 
+- Security GHSA-5p88-cc36-983w: Escape quote character inside column and table names in
+ `Quoter::quoteSimpleColumnName()` and `Quoter::quoteSimpleTableName()`, and unescape it in
+ `Quoter::unquoteSimpleColumnName()` and `Quoter::unquoteSimpleTableName()` (@vjik)
 - Enh #1215: Throw `NotSupportedException` in `AbstractPdoCommand::getQueryMode()` for unsupported query modes (@vjik)
 
 ## 2.1.1 December 26, 2026
