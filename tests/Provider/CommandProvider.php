@@ -17,6 +17,7 @@ use Yiisoft\Db\Expression\Expression;
 use Yiisoft\Db\Expression\Value\JsonValue;
 use Yiisoft\Db\Schema\Column\ColumnBuilder;
 use Yiisoft\Db\Tests\Support\Stringable;
+use Yiisoft\Db\Query\QueryInterface;
 
 use function str_repeat;
 
@@ -567,7 +568,7 @@ class CommandProvider
                 'customer',
                 ['status' => new Expression('1 + 2')],
                 ['{{customer}}.id' => 2],
-                static fn(ConnectionInterface $db) => ['c' => $db->createQuery()->from('customer')],
+                static fn(ConnectionInterface $db): array => ['c' => $db->createQuery()->from('customer')],
                 [],
                 ['status' => 3],
                 1,
@@ -622,7 +623,7 @@ class CommandProvider
                 ],
             ],
             'query' => [
-                static fn(ConnectionInterface $db) => [
+                static fn(ConnectionInterface $db): array => [
                     'params' => [
                         'T_upsert',
                         $db
@@ -633,7 +634,7 @@ class CommandProvider
                     ],
                     'expected' => ['email' => 'user1@example.com', 'address' => 'address1', 'status' => 1],
                 ],
-                static fn(ConnectionInterface $db) => [
+                static fn(ConnectionInterface $db): array => [
                     'params' => [
                         'T_upsert',
                         $db
@@ -646,7 +647,7 @@ class CommandProvider
                 ],
             ],
             'query with update part' => [
-                static fn(ConnectionInterface $db) => [
+                static fn(ConnectionInterface $db): array => [
                     'params' => [
                         'T_upsert',
                         $db
@@ -658,7 +659,7 @@ class CommandProvider
                     ],
                     'expected' => ['email' => 'user1@example.com', 'address' => 'address1', 'status' => 1],
                 ],
-                static fn(ConnectionInterface $db) => [
+                static fn(ConnectionInterface $db): array => [
                     'params' => [
                         'T_upsert',
                         $db
@@ -672,7 +673,7 @@ class CommandProvider
                 ],
             ],
             'query without update part' => [
-                static fn(ConnectionInterface $db) => [
+                static fn(ConnectionInterface $db): array => [
                     'params' => [
                         'T_upsert',
                         $db
@@ -684,7 +685,7 @@ class CommandProvider
                     ],
                     'expected' => ['email' => 'user1@example.com', 'address' => 'address1', 'status' => 1],
                 ],
-                static fn(ConnectionInterface $db) => [
+                static fn(ConnectionInterface $db): array => [
                     'params' => [
                         'T_upsert',
                         $db
@@ -720,7 +721,7 @@ class CommandProvider
             ],
             'insert from sub-query' => [
                 'table' => 'customer',
-                'insertColumns' => static fn(ConnectionInterface $db) => $db
+                'insertColumns' => static fn(ConnectionInterface $db): QueryInterface => $db
                     ->select([
                         'name' => new Expression("'test_1'"),
                         'email' => new Expression("'test_1@example.com'"),

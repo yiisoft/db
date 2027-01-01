@@ -158,7 +158,7 @@ class TableSchema implements TableSchemaInterface
         return array_keys(
             array_filter(
                 $this->columns,
-                static fn(ColumnInterface $column) => $column->isPrimaryKey(),
+                static fn(ColumnInterface $column): bool => $column->isPrimaryKey(),
             ),
         );
     }

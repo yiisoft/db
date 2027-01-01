@@ -291,7 +291,6 @@ abstract class CommonPdoConnectionTest extends IntegrationTestCase
 
         $this->assertInstanceOf(Exception::class, $exception);
         $this->assertSame('Failed to commit transaction: transaction was inactive.', $exception->getMessage());
-
     }
 
     public function testTransactionCommitSavepoint(): void
@@ -304,7 +303,7 @@ abstract class CommonPdoConnectionTest extends IntegrationTestCase
             ->method('log')
             ->with(
                 LogLevel::INFO,
-                'Transaction not committed: nested transaction not supported Yiisoft\Db\Driver\Pdo\AbstractPdoTransaction::commit',
+                'Transaction not committed: nested transaction not supported ' . AbstractPdoTransaction::class . '::commit',
             );
 
         $db->beginTransaction();
@@ -344,7 +343,7 @@ abstract class CommonPdoConnectionTest extends IntegrationTestCase
             ->method('log')
             ->with(
                 LogLevel::INFO,
-                'Transaction not rolled back: nested transaction not supported Yiisoft\Db\Driver\Pdo\AbstractPdoTransaction::rollBack',
+                'Transaction not rolled back: nested transaction not supported ' . AbstractPdoTransaction::class . '::rollBack',
             );
 
         $db->beginTransaction();

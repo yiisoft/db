@@ -50,6 +50,8 @@ use Yiisoft\Db\Tests\Support\NamedEnum;
 use Yiisoft\Db\Tests\Support\Stringable;
 use Yiisoft\Db\Tests\Support\StringEnum;
 use Yiisoft\Db\Tests\Support\TraversableObject;
+use Yiisoft\Db\Query\QueryInterface;
+use Yiisoft\Db\Schema\Column\ColumnInterface;
 
 use function fopen;
 
@@ -246,7 +248,7 @@ class QueryBuilderProvider
             [['not', '0'], 'NOT (0)', []],
             [['not', 'name'], 'NOT (name)', []],
             [
-                static fn(ConnectionInterface $db) => [
+                static fn(ConnectionInterface $db): array => [
                     'not',
                     $db->select('exists')->from('some_table'),
                 ],
@@ -278,12 +280,12 @@ class QueryBuilderProvider
             [new Not(['>', 'score', 50]), '[[score]] <= 50', []],
             [new Not(['>=', 'score', 50]), '[[score]] < 50', []],
             [
-                static fn(ConnectionInterface $db) => new Not(['exists', $db->select('id')->from('users')]),
+                static fn(ConnectionInterface $db): Not => new Not(['exists', $db->select('id')->from('users')]),
                 'NOT EXISTS (SELECT [[id]] FROM [[users]])',
                 [],
             ],
             [
-                static fn(ConnectionInterface $db) => new Not(['not exists', $db->select('id')->from('users')]),
+                static fn(ConnectionInterface $db): Not => new Not(['not exists', $db->select('id')->from('users')]),
                 'EXISTS (SELECT [[id]] FROM [[users]])',
                 [],
             ],
@@ -298,7 +300,7 @@ class QueryBuilderProvider
             [['and', 'type=1', ['or', 'id=1', 'id=2']], '(type=1) AND ((id=1) OR (id=2))', []],
             [['and', 'id=1', new Expression('id=:qp0', [':qp0' => 2])], '(id=1) AND (id=:qp0)', [':qp0' => 2]],
             'and-subquery' => [
-                static fn(ConnectionInterface $db) => [
+                static fn(ConnectionInterface $db): array => [
                     'and',
                     ['expired' => false],
                     $db->select('count(*) > 1')->from('queue'),
@@ -358,7 +360,7 @@ class QueryBuilderProvider
                 [],
             ],
             [
-                static fn(ConnectionInterface $db) => new NotBetween(
+                static fn(ConnectionInterface $db): NotBetween => new NotBetween(
                     new Expression('NOW()'),
                     $db->select('min_date')->from('some_table'),
                     new ColumnName('max_date'),
@@ -367,7 +369,7 @@ class QueryBuilderProvider
                 [],
             ],
             [
-                static fn(ConnectionInterface $db) => new NotBetween(
+                static fn(ConnectionInterface $db): NotBetween => new NotBetween(
                     new Expression('NOW()'),
                     new Expression('min_date'),
                     $db->select('max_date')->from('some_table'),
@@ -378,7 +380,7 @@ class QueryBuilderProvider
 
             /* in */
             [
-                static fn(ConnectionInterface $db) => ['in', 'id', [1, 2, $db->select('three')->from('digits')]],
+                static fn(ConnectionInterface $db): array => ['in', 'id', [1, 2, $db->select('three')->from('digits')]],
                 '[[id]] IN (1, 2, (SELECT [[three]] FROM [[digits]]))',
                 [],
             ],
@@ -388,7 +390,7 @@ class QueryBuilderProvider
                 [],
             ],
             [
-                static fn(ConnectionInterface $db) => [
+                static fn(ConnectionInterface $db): array => [
                     'in',
                     'id',
                     $db->select('id')->from('users')->where(['active' => 1]),
@@ -397,7 +399,7 @@ class QueryBuilderProvider
                 [],
             ],
             [
-                static fn(ConnectionInterface $db) => [
+                static fn(ConnectionInterface $db): array => [
                     'not in',
                     'id',
                     $db->select('id')->from('users')->where(['active' => 1]),
@@ -486,7 +488,7 @@ class QueryBuilderProvider
             [new In([], [1]), '0=1', []],
             'inCondition-custom-1' => [new In(['id', 'name'], []), '0=1', []],
             'inCondition-custom-2' => [
-                static fn(ConnectionInterface $db) => new In(
+                static fn(ConnectionInterface $db): In => new In(
                     ['id'],
                     $db->select('id')->from('users')->where(['active' => 1]),
                 ),
@@ -509,7 +511,7 @@ class QueryBuilderProvider
                 [':qp0' => new Param('John Doe', DataType::STRING)],
             ],
             'inCondition-custom-6' => [
-                static fn(ConnectionInterface $db) => new In(
+                static fn(ConnectionInterface $db): In => new In(
                     [new Expression('id')],
                     $db->select('id')->from('users')->where(['active' => 1]),
                 ),
@@ -519,7 +521,7 @@ class QueryBuilderProvider
 
             /* exists */
             [
-                static fn(ConnectionInterface $db) => [
+                static fn(ConnectionInterface $db): array => [
                     'exists',
                     $db->select('id')->from('users')->where(['active' => 1]),
                 ],
@@ -527,7 +529,7 @@ class QueryBuilderProvider
                 [],
             ],
             [
-                static fn(ConnectionInterface $db) => [
+                static fn(ConnectionInterface $db): array => [
                     'not exists',
                     $db->select('id')->from('users')->where(['active' => 1]),
                 ],
@@ -554,7 +556,7 @@ class QueryBuilderProvider
                 [':month' => 2],
             ],
             [
-                static fn(ConnectionInterface $db) => [
+                static fn(ConnectionInterface $db): array => [
                     '=',
                     'date',
                     $db->select('max(date)')->from('test')->where(['id' => 5]),
@@ -571,7 +573,7 @@ class QueryBuilderProvider
                 [':qp0' => new Param('2019-08-01', DataType::STRING)],
             ],
             [
-                static fn(ConnectionInterface $db) => ['=', $db->select('COUNT(*)')->from('test')->where(['id' => 6]), 0],
+                static fn(ConnectionInterface $db): array => ['=', $db->select('COUNT(*)')->from('test')->where(['id' => 6]), 0],
                 '(SELECT COUNT(*) FROM [[test]] WHERE [[id]] = 6) = 0',
                 [],
             ],
@@ -894,13 +896,13 @@ class QueryBuilderProvider
                 <<<SQL
                 CREATE INDEX [[$name1]] ON {{{$tableName}}} ([[C_index_1]])
                 SQL,
-                static fn(QueryBuilderInterface $qb) => $qb->createIndex($tableName, $name1, 'C_index_1'),
+                static fn(QueryBuilderInterface $qb): string => $qb->createIndex($tableName, $name1, 'C_index_1'),
             ],
             'create (2 columns)' => [
                 <<<SQL
                 CREATE INDEX [[$name2]] ON {{{$tableName}}} ([[C_index_2_1]], [[C_index_2_2]])
                 SQL,
-                static fn(QueryBuilderInterface $qb) => $qb->createIndex(
+                static fn(QueryBuilderInterface $qb): string => $qb->createIndex(
                     $tableName,
                     $name2,
                     'C_index_2_1,
@@ -911,7 +913,7 @@ class QueryBuilderProvider
                 <<<SQL
                 CREATE UNIQUE INDEX [[$name1]] ON {{{$tableName}}} ([[C_index_1]])
                 SQL,
-                static fn(QueryBuilderInterface $qb) => $qb->createIndex(
+                static fn(QueryBuilderInterface $qb): string => $qb->createIndex(
                     $tableName,
                     $name1,
                     'C_index_1',
@@ -922,7 +924,7 @@ class QueryBuilderProvider
                 <<<SQL
                 CREATE UNIQUE INDEX [[$name2]] ON {{{$tableName}}} ([[C_index_2_1]], [[C_index_2_2]])
                 SQL,
-                static fn(QueryBuilderInterface $qb) => $qb->createIndex(
+                static fn(QueryBuilderInterface $qb): string => $qb->createIndex(
                     $tableName,
                     $name2,
                     'C_index_2_1, C_index_2_2',
@@ -993,7 +995,7 @@ class QueryBuilderProvider
             ],
             'carry passed params (query)' => [
                 'customer',
-                static fn(ConnectionInterface $db) => $db
+                static fn(ConnectionInterface $db): QueryInterface => $db
                     ->select(['email', 'customer.name', 'address', 'is_active', 'related_id'])
                     ->from('customer')
                     ->where(
@@ -1025,7 +1027,7 @@ class QueryBuilderProvider
             ],
             'query' => [
                 'customer',
-                static fn(ConnectionInterface $db) => $db
+                static fn(ConnectionInterface $db): QueryInterface => $db
                     ->select([new Expression('email as email'), new Expression('name')])
                     ->from('customer')
                     ->where(
@@ -1149,7 +1151,7 @@ class QueryBuilderProvider
                 '{{table}}',
                 ['name' => '{{tmp}}.{{name}}'],
                 [],
-                static fn(ConnectionInterface $db) => [$db->select('name')->from('tmp')->where(['id' => 1])],
+                static fn(ConnectionInterface $db): array => [$db->select('name')->from('tmp')->where(['id' => 1])],
                 [],
                 'UPDATE [[table]] SET [[name]]=:qp0 FROM (SELECT [[name]] FROM [[tmp]] WHERE [[id]] = 1) [[0]]',
                 [
@@ -1160,7 +1162,7 @@ class QueryBuilderProvider
                 '{{table}}',
                 ['name' => '{{tmp}}'],
                 [],
-                static fn(ConnectionInterface $db) => ['tmp' => $db->select('name')->from('tmp')->where(['id' => 1])],
+                static fn(ConnectionInterface $db): array => ['tmp' => $db->select('name')->from('tmp')->where(['id' => 1])],
                 [],
                 'UPDATE [[table]] SET [[name]]=:qp0 FROM (SELECT [[name]] FROM [[tmp]] WHERE [[id]] = 1) [[tmp]]',
                 [
@@ -1371,7 +1373,7 @@ class QueryBuilderProvider
             ],
             'query' => [
                 'T_upsert',
-                static fn(ConnectionInterface $db) => $db
+                static fn(ConnectionInterface $db): QueryInterface => $db
                     ->select(['email', 'status' => new Expression('2')])
                     ->from('customer')
                     ->where(['name' => 'user1'])
@@ -1382,7 +1384,7 @@ class QueryBuilderProvider
             ],
             'query with update part' => [
                 'T_upsert',
-                static fn(ConnectionInterface $db) => $db
+                static fn(ConnectionInterface $db): QueryInterface => $db
                     ->select(['email', 'status' => new Expression('2')])
                     ->from('customer')
                     ->where(['name' => 'user1'])
@@ -1396,7 +1398,7 @@ class QueryBuilderProvider
             ],
             'query without update part' => [
                 'T_upsert',
-                static fn(ConnectionInterface $db) => $db
+                static fn(ConnectionInterface $db): QueryInterface => $db
                     ->select(['email', 'status' => new Expression('2')])
                     ->from('customer')
                     ->where(['name' => 'user1'])
@@ -1428,7 +1430,7 @@ class QueryBuilderProvider
             ],
             'query, values and expressions with update part' => [
                 '{{%T_upsert}}',
-                static fn(ConnectionInterface $db) => $db
+                static fn(ConnectionInterface $db): QueryInterface => $db
                     ->select(
                         [
                             'email' => new Expression(':phEmail', [':phEmail' => 'dynamic@example.com']),
@@ -1441,7 +1443,7 @@ class QueryBuilderProvider
             ],
             'query, values and expressions without update part' => [
                 'T_upsert',
-                static fn(ConnectionInterface $db) => $db
+                static fn(ConnectionInterface $db): QueryInterface => $db
                     ->select(
                         [
                             'email' => new Expression(':phEmail', [':phEmail' => 'dynamic@example.com']),
@@ -1520,7 +1522,7 @@ class QueryBuilderProvider
             'expression' => [new Expression("'[0,1,2,7]'"), 1],
             'json expression' => [new JsonValue([0, 1, 2, 7]), 1],
             'query expression' => [
-                static fn(ConnectionInterface $db) => $db->select(new JsonValue([0, 1, 2, 7])),
+                static fn(ConnectionInterface $db): QueryInterface => $db->select(new JsonValue([0, 1, 2, 7])),
                 1,
             ],
         ];
@@ -1623,7 +1625,7 @@ class QueryBuilderProvider
             "extra('')" => ['varchar(255)', ColumnBuilder::string()->extra('')],
             "check('value > 5')" => [
                 'integer CHECK ([[check_col]] > 5)',
-                static fn(ConnectionInterface $db) => ColumnBuilder::integer()
+                static fn(ConnectionInterface $db): ColumnInterface => ColumnBuilder::integer()
                     ->withName('check_col')
                     ->check($db->getQuoter()->quoteColumnName('check_col') . ' > 5'),
             ],
@@ -1835,7 +1837,7 @@ class QueryBuilderProvider
 
         $param = new Param('b', DataType::STRING);
         yield 'without case expression' => [
-            static fn(ConnectionInterface $db) => new CaseX(
+            static fn(ConnectionInterface $db): CaseX => new CaseX(
                 when1: new WhenThen(['=', 'column_name', 1], 'a'),
                 when2: new WhenThen(
                     new Equals('column_name', 2),
@@ -1867,7 +1869,7 @@ class QueryBuilderProvider
                 [':qp0' => $param],
             ],
             'query' => [
-                static fn(ConnectionInterface $db) => $db->select(new Expression("'four'")),
+                static fn(ConnectionInterface $db): QueryInterface => $db->select(new Expression("'four'")),
                 "LENGTH((SELECT 'four'))",
                 4,
             ],
@@ -1900,7 +1902,7 @@ class QueryBuilderProvider
         ];
         yield 'Greatest with 4 operands' => [
             Greatest::class,
-            static fn(ConnectionInterface $db) => [1, 1.5, '(1 + 2)', $db->select(10)],
+            static fn(ConnectionInterface $db): array => [1, 1.5, '(1 + 2)', $db->select(10)],
             "GREATEST(1, 1.5, (1 + 2), (SELECT 10))",
             10,
         ];
@@ -1918,7 +1920,7 @@ class QueryBuilderProvider
         ];
         yield 'Least with 4 operands' => [
             Least::class,
-            static fn(ConnectionInterface $db) => [1, 1.5, '(1 + 2)', $db->select(10)],
+            static fn(ConnectionInterface $db): array => [1, 1.5, '(1 + 2)', $db->select(10)],
             "LEAST(1, 1.5, (1 + 2), (SELECT 10))",
             1,
         ];
@@ -1941,7 +1943,7 @@ class QueryBuilderProvider
         ];
         yield 'Longest with 3 operands' => [
             Longest::class,
-            static fn(ConnectionInterface $db) => [
+            static fn(ConnectionInterface $db): array => [
                 new Value('short'),
                 $db->select(new Expression("'longest'")),
                 new Param('string', DataType::STRING),
@@ -1972,7 +1974,7 @@ class QueryBuilderProvider
         ];
         yield 'Shortest with 3 operands' => [
             Shortest::class,
-            static fn(ConnectionInterface $db) => [
+            static fn(ConnectionInterface $db): array => [
                 new Value('short'),
                 $db->select(new Expression("'longest'")),
                 new Param('string', DataType::STRING),

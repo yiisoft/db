@@ -34,7 +34,7 @@ abstract class CommonColumnBuilderTest extends IntegrationTestCase
         );
 
         foreach ($columnMethodResults as $method => $result) {
-            $this->assertSame($result, $column->$method());
+            $this->assertSame($result, $column->{$method}());
         }
     }
 }

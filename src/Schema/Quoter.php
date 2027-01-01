@@ -209,7 +209,7 @@ class Quoter implements QuoterInterface, IdentifierQuoterInterface
         /** @var string */
         return preg_replace_callback(
             '/{{(%?[\w\-. ]+)%?}}|\\[\\[([\w\-. ]+)]]/',
-            function ($matches) {
+            function ($matches): string {
                 if (isset($matches[2])) {
                     return $this->quoteSimpleColumnName($matches[2]);
                 }

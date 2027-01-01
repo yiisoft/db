@@ -54,7 +54,6 @@ final class CommandTest extends IntegrationTestCase
         $command = $db->createCommand();
         $sql = $command->addCheck('table', 'name', 'id > 0')->getSql();
 
-
         $this->assertSame(
             $this->replaceQuotes(
                 <<<SQL

@@ -144,9 +144,7 @@ class ColumnDefinitionParser
     }
 
     /**
-     * @param string $extra
      * @param non-empty-string $pattern
-     * @param string $name
      * @param mixed[] $info
      */
     protected function parseStringValue(string $extra, string $pattern, string $name, array &$info): string
@@ -160,9 +158,7 @@ class ColumnDefinitionParser
     }
 
     /**
-     * @param string $extra
      * @param non-empty-string $pattern
-     * @param string $name
      * @param mixed[] $info
      */
     protected function parseBoolValue(string $extra, string $pattern, string $name, array &$info): string

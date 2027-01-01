@@ -71,6 +71,9 @@ infection: run
 phpstan: CMD="vendor/bin/phpstan" ## Run static analysis using PHPStan.
 phpstan: run
 
+cs-fix: CMD="vendor/bin/php-cs-fixer fix" ## Fix code style using PHP CS Fixer.
+cs-fix: run
+
 rector: CMD="vendor/bin/rector" ## Check code style using Rector.
 rector: run
 

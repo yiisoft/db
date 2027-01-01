@@ -98,7 +98,7 @@ abstract class AbstractColumn implements ColumnInterface
         /** @var array<string, mixed> $args */
         foreach ($args as $property => $value) {
             if (property_exists($this, $property)) {
-                $this->$property = $value;
+                $this->{$property} = $value;
             }
         }
     }
