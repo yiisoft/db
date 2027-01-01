@@ -1,6 +1,6 @@
 # Yii Database Change Log
 
-## 2.1.2 under development
+## 2.1.2 January 01, 2027
 
 - Security GHSA-5p88-cc36-983w: Escape quote character inside column and table names in
  `Quoter::quoteSimpleColumnName()` and `Quoter::quoteSimpleTableName()`, and unescape it in
