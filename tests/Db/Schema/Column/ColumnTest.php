@@ -184,7 +184,7 @@ final class ColumnTest extends TestCase
     {
         $column = new Column(...[$parameter => $value]);
 
-        $this->assertSame($expected, $column->$method());
+        $this->assertSame($expected, $column->{$method}());
     }
 
     public function testName(): void

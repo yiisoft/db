@@ -117,6 +117,12 @@ The code is statically analyzed with [PHPStan](https://phpstan.org/). To run sta
 
 ### Code style
 
+Use [PHP CS Fixer](https://cs.symfony.com/) to fix code style:
+
+```shell
+make cs-fix
+```
+
 Use [Rector](https://github.com/rectorphp/rector) to make codebase follow some specific rules or
 use either newest or any specific version of PHP:
 

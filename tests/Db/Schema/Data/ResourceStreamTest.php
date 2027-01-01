@@ -46,7 +46,7 @@ final class ResourceStreamTest extends TestCase
         $stringableSteam = new StringableStream($resource);
         $serialized = serialize($stringableSteam);
 
-        $this->assertSame('O:39:"Yiisoft\Db\Schema\Data\StringableStream":1:{s:5:"value";s:6:"string";}', $serialized);
+        $this->assertSame('O:39:"' . StringableStream::class . '":1:{s:5:"value";s:6:"string";}', $serialized);
         $this->assertEquals($stringableSteam, unserialize($serialized));
     }
 

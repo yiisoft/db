@@ -32,9 +32,8 @@ composer.phar
 # phpunit itself is not needed
 phpunit.phar
 
-# local phpunit config and cache
+# local phpunit config
 /phpunit.xml
-/.phpunit.result.cache
 
 # NPM packages
 /node_modules
@@ -48,5 +47,4 @@ c3.php
 docker/docker-compose.override.yml
 
 # PHP CS Fixer
-/.php-cs-fixer.cache
 /.php-cs-fixer.php

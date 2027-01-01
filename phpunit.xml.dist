@@ -3,6 +3,7 @@
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     colors="true"
     bootstrap="vendor/autoload.php"
+    cacheDirectory="runtime/phpunit"
     failOnRisky="true"
     failOnWarning="true"
     xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/schema/10.4.xsd"
