@@ -10,6 +10,8 @@
  `Quoter::quoteSimpleColumnName()` and `Quoter::quoteSimpleTableName()`, and unescape it in
  `Quoter::unquoteSimpleColumnName()` and `Quoter::unquoteSimpleTableName()` (@vjik)
 - Enh #1215: Throw `NotSupportedException` in `AbstractPdoCommand::getQueryMode()` for unsupported query modes (@vjik)
+- Bug #1217: Fix `NotSupportedException` when a query of a class that extends `Query` is built as an expression, for
+  example as a subquery in a condition, in `select()` or in `orderBy()` (@KalimeroMK)
 
 ## 2.1.1 December 26, 2026
 
