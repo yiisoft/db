@@ -2,7 +2,8 @@
 
 ## 2.1.3 under development
 
-- no changes in this release.
+- Bug #1217: Use the builder of the nearest parent class when an expression's class has no builder of its own, e.g.
+  a subclass of `Query` used as a subquery in a condition or in `select()` (@KalimeroMK)
 
 ## 2.1.2 January 01, 2027
 
@@ -10,8 +11,6 @@
  `Quoter::quoteSimpleColumnName()` and `Quoter::quoteSimpleTableName()`, and unescape it in
  `Quoter::unquoteSimpleColumnName()` and `Quoter::unquoteSimpleTableName()` (@vjik)
 - Enh #1215: Throw `NotSupportedException` in `AbstractPdoCommand::getQueryMode()` for unsupported query modes (@vjik)
-- Bug #1217: Fix `NotSupportedException` when a query of a class that extends `Query` is built as an expression, for
-  example as a subquery in a condition, in `select()` or in `orderBy()` (@KalimeroMK)
 
 ## 2.1.1 December 26, 2026
 
