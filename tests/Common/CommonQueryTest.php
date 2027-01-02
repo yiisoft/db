@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Yiisoft\Db\Tests\Common;
 
 use Closure;
+use DateTimeImmutable;
+use DateTimeZone;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\DataProviderExternal;
 use Yiisoft\Db\Expression\CompositeExpression;
@@ -21,6 +23,7 @@ use Yiisoft\Db\Tests\Support\IntegrationTestCase;
 use stdClass;
 
 use function array_keys;
+use function iterator_to_array;
 
 use const SORT_ASC;
 use const SORT_DESC;
@@ -1118,5 +1121,73 @@ abstract class CommonQueryTest extends IntegrationTestCase
             ],
             $results,
         );
+    }
+
+    public static function dataTypecastingWithEqualColumnNames(): iterable
+    {
+        yield 'last column is used' => [
+            ['id as name', 'customer.name'],
+            ['name' => 'user1'],
+        ];
+        yield 'next column keeps its type' => [
+            ['customer.id', 'id', 'name'],
+            ['id' => 1, 'name' => 'user1'],
+        ];
+        // SQLite does not provide a type for the last column when all rows are fetched.
+        yield 'last column is an expression' => [
+            ['id as name', new Expression("'abc' AS [[name]]")],
+            ['name' => 'abc'],
+        ];
+    }
+
+    #[DataProvider('dataTypecastingWithEqualColumnNames')]
+    public function testTypecastingWithEqualColumnNames(array $columns, array $expected): void
+    {
+        $db = $this->getSharedConnection();
+        $this->loadFixture();
+
+        $query = (new Query($db))
+            ->select($columns)
+            ->from('customer')
+            ->where(['id' => 1])
+            ->withTypecasting();
+
+        $this->assertSame($expected, $query->one());
+        $this->assertSame([$expected], $query->all());
+        $this->assertSame([$expected], iterator_to_array($query->each()));
+    }
+
+    public function testTypecastingDateTimeWithEqualColumnNames(): void
+    {
+        $db = $this->getSharedConnection();
+        $command = $db->createCommand();
+        $tableName = 'test_equal_column_names';
+
+        if ($db->getTableSchema($tableName, true) !== null) {
+            $command->dropTable($tableName)->execute();
+        }
+
+        $command->createTable($tableName, [
+            'id' => ColumnBuilder::integer(),
+            'created_at' => ColumnBuilder::datetime(),
+        ])->execute();
+        $command->insert($tableName, ['id' => 1, 'created_at' => '2025-04-19 14:11:35'])->execute();
+
+        // PDO returns the date as a string.
+        $date = new DateTimeImmutable('2025-04-19 14:11:35', new DateTimeZone('UTC'));
+        $query = (new Query($db))->from($tableName)->withTypecasting();
+
+        foreach ([
+            [['id as value', 'created_at as value'], ['value' => $date]],
+            [["$tableName.id", 'id', 'created_at'], ['id' => 1, 'created_at' => $date]],
+        ] as [$columns, $expected]) {
+            $query->select($columns);
+
+            $this->assertEquals($expected, $query->one());
+            $this->assertEquals([$expected], $query->all());
+            $this->assertEquals([$expected], iterator_to_array($query->each()));
+        }
+
+        $command->dropTable($tableName)->execute();
     }
 }

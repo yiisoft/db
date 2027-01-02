@@ -24,7 +24,7 @@ use Yiisoft\Db\Profiler\ProfilerAwareTrait;
 use Yiisoft\Db\QueryBuilder\QueryBuilderInterface;
 use Yiisoft\Db\Schema\Column\ColumnInterface;
 
-use function array_keys;
+use function array_filter;
 use function array_map;
 
 /**
@@ -233,9 +233,8 @@ abstract class AbstractPdoCommand extends AbstractCommand implements PdoCommandI
         if ($queryMode === self::QUERY_MODE_CURSOR) {
             $dataReader = new PdoDataReader($this->pdoStatement); // @phpstan-ignore argument.type
 
-            if ($this->phpTypecasting && ($row = $dataReader->current()) !== false) {
-                /** @var array<string,mixed> $row */
-                $dataReader->typecastColumns($this->getResultColumns(array_keys($row)));
+            if ($this->phpTypecasting && $dataReader->valid()) {
+                $dataReader->typecastColumns($this->getResultColumns());
             }
 
             return $dataReader;
@@ -258,7 +257,7 @@ abstract class AbstractPdoCommand extends AbstractCommand implements PdoCommandI
             if (
                 $this->phpTypecasting
                 && $result !== false
-                && ($column = $this->getResultColumn(0)) !== null
+                && ($column = $this->getFirstResultColumn()) !== null
             ) {
                 $result = $column->phpTypecast($result);
             }
@@ -268,7 +267,7 @@ abstract class AbstractPdoCommand extends AbstractCommand implements PdoCommandI
             if (
                 $this->phpTypecasting
                 && !empty($result)
-                && ($column = $this->getResultColumn(0)) !== null
+                && ($column = $this->getFirstResultColumn()) !== null
             ) {
                 $result = array_map($column->phpTypecast(...), $result);
             }
@@ -309,11 +308,11 @@ abstract class AbstractPdoCommand extends AbstractCommand implements PdoCommandI
     }
 
     /**
-     * Returns the column instance from the query result by the index, or `null` if the column type cannot be determined.
+     * Returns the first column instance from the query result, or `null` if the column type cannot be determined.
      */
-    private function getResultColumn(int $index): ?ColumnInterface
+    private function getFirstResultColumn(): ?ColumnInterface
     {
-        $metadata = $this->pdoStatement?->getColumnMeta($index);
+        $metadata = $this->pdoStatement?->getColumnMeta(0);
 
         if (empty($metadata)) {
             return null;
@@ -323,25 +322,30 @@ abstract class AbstractPdoCommand extends AbstractCommand implements PdoCommandI
     }
 
     /**
-     * Returns column instances with keys from the query result.
+     * Returns column instances from the query result indexed by column name.
+     *
+     * If several columns have the same name, the last one is used, as {@see PDO::FETCH_ASSOC} does with values.
+     * Columns whose type cannot be determined are omitted.
      *
      * @return array<string, ColumnInterface>
-     *
-     * @param list<string> $keys
      */
-    private function getResultColumns(array $keys): array
+    private function getResultColumns(): array
     {
+        /** @var PDOStatement $pdoStatement */
+        $pdoStatement = $this->pdoStatement;
         $columns = [];
+        $schema = $this->db->getSchema();
+        $count = $pdoStatement->columnCount();
 
-        foreach ($keys as $i => $key) {
-            $column = $this->getResultColumn($i);
+        for ($i = 0; $i < $count; ++$i) {
+            $metadata = $pdoStatement->getColumnMeta($i);
 
-            if ($column !== null) {
-                $columns[$key] = $column;
+            if (!empty($metadata)) {
+                $columns[$metadata['name']] = $schema->getResultColumn($metadata);
             }
         }
 
-        return $columns;
+        return array_filter($columns);
     }
 
     /**
@@ -353,8 +357,7 @@ abstract class AbstractPdoCommand extends AbstractCommand implements PdoCommandI
      */
     private function phpTypecastRows(array $rows): array
     {
-        $keys = array_keys($rows[0]);
-        $columns = $this->getResultColumns($keys);
+        $columns = $this->getResultColumns();
 
         if (empty($columns)) {
             return $rows;
